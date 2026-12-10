@@ -22,7 +22,7 @@ import {
   X,
 } from "lucide-react";
 import "./index.css";
-import { loadMapScript, MapView } from "./components/Map";
+import { loadMapScript, MapView, NEUTRAL_INDIA_VIEWPORT } from "./components/Map";
 import { getWeather, getWeatherForCoordinates } from "./services/weatherService.js";
 import { fetchMarketPrices } from "./services/marketPriceService.js";
 import { analyzeSoilImage, detectDisease } from "./services/phase3Services.js";
@@ -44,6 +44,7 @@ import { LiveIntrusionMonitor } from "./components/LiveIntrusionMonitor.jsx";
 import { IntrusionUploadPanel } from "./components/IntrusionUploadPanel.jsx";
 import { IRRIGATION_STATUS, buildIrrigationRecommendation, createPlannerTask, getPlannerTaskPriority, validatePlannerInputs } from "./irrigationPlanner.js";
 import { filterReferenceSeeds, getCropReferenceGuidance } from "./cropSeedReferenceRegistry.js";
+import { FarmerIrrigationPlanner } from "./components/FarmerIrrigationPlanner.jsx";
 
 const mark = "krishak-mark (2).svg";
 const heroImage = "/images/krishak-hub-hero_83017072.jpg";
@@ -195,7 +196,6 @@ function AgriculturalFooter() {
               <input id="newsletter" type="email" placeholder="Enter your email" aria-label="Email address" />
               <button type="submit">Go</button>
             </div>
-            <small>Subscription service will connect when configured.</small>
           </form>
         </div>
         <div>
@@ -222,13 +222,88 @@ function AgriculturalFooter() {
         <div>
           <p className="footer-heading">Contact Info</p>
           <div className="contact-list">
-            <p><strong>Address</strong><span>AI agriculture support desk</span></p>
-            <p><strong>Email</strong><span>hello@krishak.example</span></p>
-            <p><strong>Phone</strong><span>+91 00000 00000</span></p>
-          </div>
+            <p>
+              <strong>Address</strong>
+              <span>Mandsaur University, Mandsaur, Madhya Pradesh, India</span>
+            </p>
+            <p>
+              <strong>Email</strong>
+              <span>contact@krishak.com</span>
+            </p>
+            <p>
+              <strong>Phone</strong>
+              <span>8736890123</span>
+            </p>
+        </div>
         </div>
       </div>
     </footer>
+  );
+}
+
+
+function ContactSection() {
+  const CONTACT_EMAIL = "your-contact-email@example.com";
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    const form = new FormData(event.currentTarget);
+    const email = form.get("email");
+    const message = form.get("message");
+
+    const subject = encodeURIComponent("Krishak Website Contact");
+    const body = encodeURIComponent(
+      `From: ${email}\n\nMessage:\n${message}`
+    );
+
+    window.location.href =
+      `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+  };
+
+  return (
+    <section className="krishak-contact">
+      <h2>Get In Touch With Us</h2>
+
+      <div className="krishak-contact-layout">
+        <div className="krishak-map">
+          <iframe
+            title="Krishak Location Map"
+            src="https://maps.google.com/maps?q=Mandsaur%20University%2C%20Mandsaur%2C%20Madhya%20Pradesh&t=&z=14&ie=UTF8&iwloc=&output=embed"            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
+        </div>
+
+        <form className="krishak-contact-form" onSubmit={handleSubmit}>
+          <h3>Contact Us</h3>
+          <p>
+            Feel Free to Contact Us. We are available to
+            help you with your queries.
+          </p>
+
+          <label htmlFor="contact-email">Email</label>
+          <input
+            id="contact-email"
+            name="email"
+            type="email"
+            placeholder="Enter Your Email Here"
+            required
+          />
+
+          <label htmlFor="contact-message">Message</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            placeholder="Enter Your Message Here"
+            rows="5"
+            required
+          />
+
+          <button type="submit">Submit</button>
+        </form>
+      </div>
+    </section>
   );
 }
 
@@ -241,6 +316,7 @@ function PageFrame({ children, footer = "community" }) {
     </div>
   );
 }
+
 
 function MainHub() {
   return (
@@ -289,6 +365,7 @@ function MainHub() {
           <div className="feature-points"><span><Check size={16} /> Clear routes</span><span><Check size={16} /> Honest result states</span><span><Check size={16} /> Farmer-first context</span></div>
         </div>
       </section>
+      <ContactSection />
     </PageFrame>
   );
 }
@@ -390,7 +467,7 @@ function SoilTestingPage() {
   const nutrientValues = fertilizerRecommendation ? [{ name: "Nitrogen (N)", value: fertilizerRecommendation.n }, { name: "Phosphorus (P)", value: fertilizerRecommendation.p }, { name: "Potassium (K)", value: fertilizerRecommendation.k }] : [];
   const nutrientMax = chartMax(nutrientValues);
   const resources = [{ title: "Soil Test Laboratory", href: "https://www.soiltestlab.com/", description: "Comprehensive soil testing services." }, { title: "Agricultural Soil Testing Guidelines", href: "https://soilhealth.dac.gov.in/", description: "Official guidelines for soil testing." }, { title: "Fertilizer Recommendations", href: "https://www.fertilizer.org/", description: "Information on fertilizer application based on soil and crop types." }];
-  return <PageFrame footer="agricultural"><section className="guide-detail-page soil-testing-compact soil-testing-simple"><div className="content-width guide-detail-head"><div><p className="eyebrow">{t("FIELD GUIDE / SOIL TESTING")}</p><h1>{t("Know the soil before the season starts.")}</h1><p className="page-lead">{t("Select a soil type and crop type to view the existing local fertilizer reference.")}</p></div><div className="guide-stat"><span>{t("Reference recommendation")}</span><strong>{t("N / P / K")}</strong><small>{t("Not a laboratory soil test.")}</small></div></div><div className="content-width soil-testing-flow"><section className="soil-compact-panel soil-context-panel"><div className="soil-compact-heading"><div><p className="section-kicker">{t("01 / INTERACTIVE TOOLS")}</p><h2>{t("Interactive Tools")}</h2></div><span className="soil-step-mark">{t("Soil + Crop")}</span></div><div className="filter-bar"><label htmlFor="soil-reference-type">{t("Select Soil Type")}<select id="soil-reference-type" value={soil} onChange={(event) => { setSoil(event.target.value); setContextMessage(""); }}><option value="" disabled>{t("Select soil type")}</option>{soilOptions.map((item) => <option key={item}>{item}</option>)}</select></label><label htmlFor="crop-reference-type">{t("Select Crop Type")}<select id="crop-reference-type" value={crop} onChange={(event) => { setCrop(event.target.value); setContextMessage(""); }}><option value="" disabled>{t("Select crop type")}</option>{cropOptions.map((item) => <option key={item}>{item}</option>)}</select></label></div><button className="button button--leaf" type="button" onClick={saveContext}><Check size={16}/> {t("Save sample context")}</button>{contextMessage && <p className="form-error" role="alert">{contextMessage}</p>}{savedContext && <div className="inline-success">{t("Context saved for this session:")} {savedContext.soil} / {savedContext.crop}.</div>}</section><section className="soil-compact-panel soil-analysis-panel"><div className="soil-compact-heading"><div><p className="section-kicker">{t("02 / RECOMMENDATION")}</p><h2>{t("Fertilizer Recommendations")}</h2></div><span className="soil-step-mark">{soil && crop ? `${soil} · ${crop}` : t("Select soil and crop")}</span></div><p className="soil-compact-lead">{t("Based on the selected soil and crop type.")}</p>{fertilizerRecommendation ? <><div className="soil-fertilizer-summary"><div className="soil-fertilizer-copy"><strong>{t(fertilizerRecommendation.name)}</strong><span>{t(fertilizerRecommendation.description)}</span><small>{t("Reference recommendation — not a laboratory soil test.")}</small></div><div className="soil-fertilizer-values" aria-label={t("Reference fertilizer composition")}><span><b>{fertilizerRecommendation.n}</b><small>N</small></span><span><b>{fertilizerRecommendation.p}</b><small>P</small></span><span><b>{fertilizerRecommendation.k}</b><small>K</small></span></div></div></> : <div className="empty-result soil-compact-empty"><Leaf size={21}/><div><strong>{soil && crop ? t("No verified fertilizer recommendation is available for this soil and crop combination.") : t("Select soil type and crop type to view a reference recommendation.")}</strong><p>{t("No location, map, year, or photo is required for this reference flow.")}</p></div></div>}</section><section className="soil-compact-panel soil-reference-panel soil-primary-nutrients"><div className="soil-compact-heading"><div><p className="section-kicker">{t("03 / NUTRIENTS")}</p><h2>{t("Nutrient Levels Chart")}</h2></div><span className="soil-step-mark">{t("Reference composition")}</span></div>{fertilizerRecommendation ? <><p className="soil-compact-lead">{t("The chart uses the same N/P/K values shown in the selected fertilizer recommendation.")}</p><div className="npk-chart" role="group" aria-label={t("Reference fertilizer composition chart")}><div className="npk-chart-label">{t("N/P/K reference composition")}</div>{nutrientValues.map((item, index) => <div className="npk-chart-row" key={item.name}><span className="npk-chart-name">{t(item.name)}</span><div className="npk-chart-track"><div className={"npk-chart-bar" + (motionReduced ? "" : " npk-chart-bar--animated")} style={{ width: chartWidth(item.value, nutrientMax), ...chartAnimationStyle(index, motionReduced) }} title={`${t(item.name)}: ${item.value}`} tabIndex={0} aria-label={`${t(item.name)}: ${item.value}`}><strong>{item.value}</strong><small>{t("N/P/K")}</small></div></div></div>)}<div className="npk-chart-scale" aria-hidden="true"><span>0</span><span>{(nutrientMax / 2).toLocaleString()}</span><span>{nutrientMax.toLocaleString()}</span></div></div><p className="npk-disclaimer">{t("These values describe the existing local fertilizer reference composition. They are not measured soil nutrient concentrations and have no physical unit.")}</p></> : <div className="empty-result soil-compact-empty"><Droplets size={23}/><div><strong>{t("Nutrient chart unavailable until a reference recommendation is available.")}</strong><p>{t("Select both soil type and crop type. No location or external Soil Health Card lookup is required.")}</p></div></div>}</section><section className="soil-compact-panel soil-resources-panel"><div className="soil-compact-heading"><div><p className="section-kicker">{t("04 / RESOURCES & SUPPORT")}</p><h2>{t("Resources & Support")}</h2></div></div><p>{t("Explore these helpful resources for soil testing, interpreting results, and making informed fertilizer decisions:")}</p><div className="resource-grid">{resources.map((resource) => <a className="resource-card" href={resource.href} target="_blank" rel="noopener noreferrer" key={resource.href}><Leaf size={23}/><h2>{t(resource.title)}</h2><p>{t(resource.description)}</p><span className="text-link">{t("Open resource")} <ArrowRight size={15}/></span></a>)}</div></section></div></section></PageFrame>;
+  return <PageFrame footer="agricultural"><section className="guide-detail-page soil-testing-compact soil-testing-simple"><div className="content-width guide-detail-head"><div><p className="eyebrow">{t("FIELD GUIDE / SOIL TESTING")}</p><h1>{t("Know the soil before the season starts.")}</h1><p className="page-lead">{t("Select a soil type and crop type to view the existing local fertilizer reference.")}</p></div><div className="guide-stat"><span>{t("Soil Nutrient Guide")}</span><strong>{t("N / P / K")}</strong><small>{t("Reference values to help understand fertilizer composition.")}</small></div></div><div className="content-width soil-testing-flow"><section className="soil-compact-panel soil-context-panel"><div className="soil-compact-heading"><div><p className="section-kicker">{t("01 / INTERACTIVE TOOLS")}</p><h2>{t("Interactive Tools")}</h2></div><span className="soil-step-mark">{t("Soil + Crop")}</span></div><div className="filter-bar"><label htmlFor="soil-reference-type">{t("Select Soil Type")}<select id="soil-reference-type" value={soil} onChange={(event) => { setSoil(event.target.value); setContextMessage(""); }}><option value="" disabled>{t("Select soil type")}</option>{soilOptions.map((item) => <option key={item}>{item}</option>)}</select></label><label htmlFor="crop-reference-type">{t("Select Crop Type")}<select id="crop-reference-type" value={crop} onChange={(event) => { setCrop(event.target.value); setContextMessage(""); }}><option value="" disabled>{t("Select crop type")}</option>{cropOptions.map((item) => <option key={item}>{item}</option>)}</select></label></div><button className="button button--leaf" type="button" onClick={saveContext}><Check size={16}/> {t("Save sample context")}</button>{contextMessage && <p className="form-error" role="alert">{contextMessage}</p>}{savedContext && <div className="inline-success">{t("Context saved for this session:")} {savedContext.soil} / {savedContext.crop}.</div>}</section><section className="soil-compact-panel soil-analysis-panel"><div className="soil-compact-heading"><div><p className="section-kicker">{t("02 / RECOMMENDATION")}</p><h2>{t("Fertilizer Recommendations")}</h2></div><span className="soil-step-mark">{soil && crop ? `${soil} · ${crop}` : t("Select soil and crop")}</span></div><p className="soil-compact-lead">{t("Recommendations are based on the selected soil and crop type.")}</p>{fertilizerRecommendation ? <><div className="soil-fertilizer-summary"><div className="soil-fertilizer-copy"><strong>{t(fertilizerRecommendation.name)}</strong><span>{t(fertilizerRecommendation.description)}</span><small>{t("Soil Nutrient Guide — not a laboratory soil test.")}</small></div><div className="soil-fertilizer-values" aria-label={t("Reference fertilizer composition")}><span><b>{fertilizerRecommendation.n}</b><small>N</small></span><span><b>{fertilizerRecommendation.p}</b><small>P</small></span><span><b>{fertilizerRecommendation.k}</b><small>K</small></span></div></div></> : <div className="empty-result soil-compact-empty"><Leaf size={21}/><div><strong>{soil && crop ? t("No verified fertilizer recommendation is available for this soil and crop combination.") : t("Choose your soil type and crop to explore the available fertilizer recommendations.")}</strong><p>{t("This tool provides general reference guidance without requiring location details, a map, a year, or a soil photo.")}</p></div></div>}</section><section className="soil-compact-panel soil-reference-panel soil-primary-nutrients"><div className="soil-compact-heading"><div><p className="section-kicker">{t("03 / NUTRIENTS")}</p><h2>{t("Nutrient Levels Chart")}</h2></div><span className="soil-step-mark">{t("N / P / K Reference")}</span></div>{fertilizerRecommendation ? <><p className="soil-compact-lead">{t("The chart uses the same N/P/K values shown in the selected fertilizer recommendation.")}</p><div className="npk-chart" role="group" aria-label={t("Reference fertilizer composition chart")}><div className="npk-chart-label">{t("N/P/K reference composition")}</div>{nutrientValues.map((item, index) => <div className="npk-chart-row" key={item.name}><span className="npk-chart-name">{t(item.name)}</span><div className="npk-chart-track"><div className={"npk-chart-bar" + (motionReduced ? "" : " npk-chart-bar--animated")} style={{ width: chartWidth(item.value, nutrientMax), ...chartAnimationStyle(index, motionReduced) }} title={`${t(item.name)}: ${item.value}`} tabIndex={0} aria-label={`${t(item.name)}: ${item.value}`}><strong>{item.value}</strong><small>{t("N/P/K")}</small></div></div></div>)}<div className="npk-chart-scale" aria-hidden="true"><span>0</span><span>{(nutrientMax / 2).toLocaleString()}</span><span>{nutrientMax.toLocaleString()}</span></div></div><p className="npk-disclaimer">{t("These values describe the existing local fertilizer reference composition. They are not measured soil nutrient concentrations and have no physical unit.")}</p></> : <div className="empty-result soil-compact-empty"><Droplets size={23}/><div><strong>{t("Your nutrient chart will be displayed here once a fertilizer recommendation is available.")}</strong><p>{t("Select your soil type and crop to explore the available nutrient reference values.")}</p></div></div>}</section><section className="soil-compact-panel soil-resources-panel"><div className="soil-compact-heading"><div><p className="section-kicker">{t("04 / RESOURCES & SUPPORT")}</p><h2>{t("Resources & Support")}</h2></div></div><p>{t("Explore these helpful resources for soil testing, interpreting results, and making informed fertilizer decisions:")}</p><div className="resource-grid">{resources.map((resource) => <a className="resource-card" href={resource.href} target="_blank" rel="noopener noreferrer" key={resource.href}><Leaf size={23}/><h2>{t(resource.title)}</h2><p>{t(resource.description)}</p><span className="text-link">{t("Open resource")} <ArrowRight size={15}/></span></a>)}</div></section></div></section></PageFrame>;
 }
 
 function LegacySoilTestingPage() {
@@ -481,7 +558,7 @@ function LegacySoilTestingPage() {
 function HybridSeedPage() {
   const [soil, setSoil] = useState("All"); const [crop, setCrop] = useState("All");
   const results = filterReferenceSeeds({ soil, crop });
-  return <PageFrame footer="agricultural"><section className="catalogue-page"><div className="content-width catalogue-head"><div><p className="eyebrow">FIELD GUIDE / REFERENCE SEED CATALOGUE</p><h1>Hybrid Seed Reference Catalogue</h1><p className="page-lead">This catalogue helps filter reference seed entries by crop and soil type. It is not an AI recommendation, verified commercial catalogue, or purchase instruction.</p></div><div className="catalogue-count"><strong>{results.length}</strong><span>visible entries</span></div></div><div className="content-width"><FilterBar soil={soil} crop={crop} setSoil={setSoil} setCrop={setCrop}/><p className="reference-filter-note">Catalogue filtering uses only the stored crop and soil fields shown below.</p><div className="catalogue-grid">{results.map((item) => <article className="catalogue-card" key={item.id}><div className="catalogue-art catalogue-art--seed"><Sprout size={34}/></div><p className="eyebrow">{item.season || "Season unavailable"}</p><h2>{item.name}</h2><p>{item.description}</p><p className="reference-provenance"><strong>Source:</strong> {item.source}</p><p className="reference-limit"><strong>Limitation:</strong> {item.limitations}</p><div className="catalogue-meta"><span>Crop <b>{item.crop}</b></span><span>Soil <b>{item.soilTypes.join(", ")}</b></span><span>Status <b>Reference/demo</b></span></div></article>)}</div>{results.length === 0 && <div className="empty-result empty-result--wide"><Sprout size={24}/><div><strong>No reference seed entries match the selected crop and soil type.</strong><p>Try another soil or crop type. No seed entry has been invented for this filter combination.</p></div></div>}</div></section></PageFrame>;
+  return <PageFrame footer="agricultural"><section className="catalogue-page"><div className="content-width catalogue-head"><div><p className="eyebrow">FIELD GUIDE / REFERENCE SEED CATALOGUE</p><h1>Hybrid Seed Reference Catalogue</h1><p className="page-lead">Explore seed information based on crop and soil type, including available varieties and their key details.</p></div><div className="catalogue-count"><strong>{results.length}</strong><span>visible entries</span></div></div><div className="content-width"><FilterBar soil={soil} crop={crop} setSoil={setSoil} setCrop={setCrop}/><p className="reference-filter-note">Catalogue filtering uses only the stored crop and soil fields shown below.</p><div className="catalogue-grid">{results.map((item) => <article className="catalogue-card" key={item.id}><div className="catalogue-art catalogue-art--seed"><Sprout size={34}/></div><p className="eyebrow">{item.season || "Season unavailable"}</p><h2>{item.name}</h2><p>{item.description}</p><p className="reference-provenance"><strong>Source:</strong> {item.source}</p><p className="reference-limit"><strong>Limitation:</strong> {item.limitations}</p><div className="catalogue-meta"><span>Crop <b>{item.crop}</b></span><span>Soil <b>{item.soilTypes.join(", ")}</b></span><span>Status <b>Reference/demo</b></span></div></article>)}</div>{results.length === 0 && <div className="empty-result empty-result--wide"><Sprout size={24}/><div><strong>No reference seed entries match the selected crop and soil type.</strong><p>Try another soil or crop type. No seed entry has been invented for this filter combination.</p></div></div>}</div></section></PageFrame>;
 }
 
 function FertilizersPage() {
@@ -498,74 +575,90 @@ function SoilTypesPage() {
 }
 
 function IrrigationPlannerPage() {
-const defaultForm = {
-  crop: "Wheat",
-  area: "1",
-  soil: "Loamy",
-  lastWatered: "",
-  method: "Drip",
-  location: "",
-  latitude: null,
-  longitude: null,
-};
-  const [form, setForm] = useState(defaultForm);
-  const [plan, setPlan] = useState(null);
-  const [aiState, setAiState] = useState({ status: "idle", action: "", why: "", caution: null }); // AI-assisted guidance
-  const [weatherState, setWeatherState] = useState({ status: "empty", data: null, message: "" });
-  const [tasks, setTasks] = useState(() => { try { const saved = JSON.parse(window.sessionStorage.getItem("krishak-planner-session-tasks") || "[]"); return Array.isArray(saved) ? saved : []; } catch { return []; } });
-  const [taskDraft, setTaskDraft] = useState({ title: "", dueDate: "", priority: "Low" });
-  const [plannerMessage, setPlannerMessage] = useState("");
-  const taskStorageKey = "krishak-planner-session-tasks";
-  const skipTaskStorageWriteRef = useRef(false);
-  const weatherRequestIdRef = useRef(0);
-  useEffect(() => { if (skipTaskStorageWriteRef.current) { skipTaskStorageWriteRef.current = false; return; } try { window.sessionStorage.setItem(taskStorageKey, JSON.stringify(tasks)); } catch { /* Session persistence is optional browser storage. */ } }, [tasks]);
-  const update = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
-  const updateLocation = (event) => {
-    weatherRequestIdRef.current += 1;
-    setForm((current) => ({ ...current, location: event.target.value, latitude: null, longitude: null }));
-    setWeatherState({ status: "empty", data: null, message: "" });
-  };
-  const hasValidCoordinates = ({ latitude, longitude }) => Number.isFinite(latitude) && Number.isFinite(longitude) && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
-  const loadWeather = async ({ latitude, longitude } = {}) => {
-    if (latitude === undefined && !form.location.trim()) { setWeatherState({ status: "error", data: null, message: "Weather context unavailable — add/select a location for a weather-informed plan." }); return null; }
-    const requestId = ++weatherRequestIdRef.current;
-    setWeatherState({ status: "loading", data: null, message: "" });
-    try {
-      const data = latitude === undefined ? await getWeather(form.location.trim()) : await getWeatherForCoordinates(latitude, longitude);
-      if (requestId !== weatherRequestIdRef.current) return null;
-      setWeatherState({ status: "success", data, message: "" });
-      return data;
-    } catch (error) {
-      if (requestId === weatherRequestIdRef.current) setWeatherState({ status: "error", data: null, message: error.message || "Weather data is temporarily unavailable. The planner can only provide a limited non-weather plan." });
-      return null;
-    }
-  };
- 
-  const calculate = async (event) => {
-    event.preventDefault();
-    const validationError = validatePlannerInputs(form);
-    if (validationError) { setPlan(null); setPlannerMessage(validationError); return; }
-    setPlannerMessage("");
-    const hasCoordinates = hasValidCoordinates(form);
-    const weather = hasCoordinates ? await loadWeather({ latitude: form.latitude, longitude: form.longitude }) : form.location.trim() ? await loadWeather() : null;
-    const nextPlan = buildIrrigationRecommendation(form, weather, { weatherUnavailable: Boolean((hasCoordinates || form.location.trim()) && !weather) });
-    setPlan(nextPlan);
-    // Fire AI explanation in background; fallback is silent.
-    setAiState({ status: "loading", action: "", why: "", caution: null });
-    fetch("/api/irrigation-ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan: nextPlan, weather, fieldInputs: form }) }).then(r => r.ok ? r.json() : Promise.reject(r)).then(ai => setAiState({ status: "ready", action: ai.action, why: ai.why, caution: ai.caution || null })).catch(() => setAiState({ status: "unavailable", action: "", why: "", caution: null }));
-    setTaskDraft((current) => ({ ...current, priority: getPlannerTaskPriority(nextPlan.status) }));
-  };
-  const addTask = (event) => { event.preventDefault(); try { setTasks((items) => [...items, createPlannerTask(taskDraft)]); setTaskDraft({ title: "", dueDate: "", priority: getPlannerTaskPriority(plan?.status) }); setPlannerMessage(""); } catch (error) { setPlannerMessage(error.message); } };
-  const resetPlanner = () => { weatherRequestIdRef.current += 1; setForm(defaultForm); setPlan(null); setWeatherState({ status: "empty", data: null, message: "" }); skipTaskStorageWriteRef.current = true; setTasks(() => []); setTaskDraft({ title: "", dueDate: "", priority: "Low" }); setPlannerMessage(""); try { window.sessionStorage.removeItem(taskStorageKey); } catch { /* Nothing to clear. */ } };
-  const statusLabel = { [IRRIGATION_STATUS.WEATHER_DEPENDENT]: "Weather-dependent", [IRRIGATION_STATUS.INSUFFICIENT_DATA]: "Insufficient verified data", [IRRIGATION_STATUS.WAIT]: "Wait", [IRRIGATION_STATUS.IRRIGATE_NOW]: "Irrigate now" };
-  return <PageFrame footer="agricultural"><section className="planner-page"><div className="content-width planner-head"><div><p className="eyebrow">FIELD TOOL / IRRIGATION PLANNER</p><h1>Plan the next watering with care.</h1><p className="page-lead">Use your field context with the existing real Weather service. This is a weather-informed planner, not an AI model or a substitute for local crop and soil measurements.</p></div><div className="planner-badge"><CloudSun size={27}/><span>WEATHER-INFORMED</span><strong>Explains missing data</strong></div></div><div className="content-width planner-layout"><form className="planner-form" onSubmit={calculate}><p className="section-kicker">01 / FIELD INPUTS</p><h2>Tell us about this plot.</h2><label>Crop<select value={form.crop} onChange={update("crop")}><option value="">Select crop</option>{cropOptions.map((item)=><option key={item}>{item}</option>)}</select></label><label>Plot area (acres)<input type="number" min="0" step="0.1" value={form.area} onChange={update("area")} /></label><label>Soil type<select value={form.soil} onChange={update("soil")}><option value="">Select soil type</option>{soilOptions.map((item)=><option key={item}>{item}</option>)}</select></label><label>Last watered<input type="date" value={form.lastWatered} onChange={update("lastWatered")} /></label><label>Irrigation method<select value={form.method} onChange={update("method")}><option value="">Select irrigation method</option><option>Drip</option><option>Sprinkler</option><option>Flood</option></select></label><div className="planner-location"><label>Weather location<input value={form.location} onChange={updateLocation} placeholder="Town, district, or village" /></label><div className="planner-location-actions"><button className="text-button" type="button" onClick={() => loadWeather()}><CloudSun size={15}/> Get weather context</button></div></div><div className="planner-actions"><button className="button button--leaf" type="submit"><Droplets size={16}/> Generate plan</button><button className="text-button" type="button" onClick={resetPlanner}>Reset planner</button></div>{plannerMessage && <p className="form-error" role="alert">{plannerMessage}</p>}</form><div className="planner-results"><section className="planner-result-card"><p className="section-kicker">02 / WEATHER CONTEXT</p>{weatherState.status === "empty" && <div className="empty-result"><CloudSun size={24}/><div><strong>Weather context unavailable</strong><p>Add a location to use weather-informed irrigation planning.</p></div></div>}{weatherState.status === "loading" && <div className="service-state"><span className="loading-dot"/><div><strong>Loading weather context…</strong><p>Using the existing Krishak Weather service.</p></div></div>}{weatherState.status === "error" && <div className="service-state service-state--error"><X size={22}/><div><strong>Weather data is temporarily unavailable</strong><p>{weatherState.message}</p></div></div>}{weatherState.status === "success" && weatherState.data && <div className="planner-weather-context"><div className="planner-weather-current"><span>{weatherState.data.location.name}</span><strong>{weatherState.data.current.temperatureC}°C · {weatherState.data.current.condition}</strong><small>Humidity {weatherState.data.current.humidityPercent}% · Wind {weatherState.data.current.windSpeedKmh} km/h · Source: {weatherState.data.source}</small></div><div className="planner-forecast">{weatherState.data.forecast.map((day) => <span key={day.date}><b>{day.date}</b>{day.condition}<small>{day.minTemperatureC}–{day.maxTemperatureC}°C</small></span>)}</div></div>}</section><section className="planner-result-card"><p className="section-kicker">03 / PLAN RESULT</p>{plan ? <div className="planner-recommendation" aria-live="polite"><div className={`planner-status planner-status--${plan.status.toLowerCase()}`}><span>Status</span><strong>{statusLabel[plan.status]}</strong></div><h2>{plan.recommendation}</h2><div className="planner-explanation"><strong>Why</strong><p>{plan.reason}</p></div><div className="planner-explanation"><strong>Inputs used</strong><ul>{plan.inputSummary.map((item) => <li key={item}>{item}</li>)}</ul></div>{plan.weatherFactors.length > 0 && <div className="planner-explanation"><strong>Weather factors</strong><ul>{plan.weatherFactors.map((item) => <li key={item}>{item}</li>)}</ul></div>}<div className="planner-explanation"><strong>Limitations</strong><ul>{plan.limitations.map((item) => <li key={item}>{item}</li>)}</ul></div><p className="planner-water-unknown">Water quantity cannot be estimated reliably from the available verified inputs.</p>{plan.sources.length > 0 && <p className="planner-source">Sources: {plan.sources.join(" · ")}</p>}</div> : <div className="empty-result"><Droplets size={24}/><div><strong>Your plan will appear here.</strong><p>Enter field inputs and a location to retrieve real weather context. Missing verified agronomic data will remain visible.</p></div></div>}</section><section className="planner-result-card planner-ai-card">
-              <p className="section-kicker">03.5 / AI-ASSISTED GUIDANCE</p>
-              {aiState.status === "idle" && plan && <div className="empty-result"><CloudSun size={22}/><div><strong>AI guidance will appear after you generate a plan.</strong></div></div>}
-              {aiState.status === "loading" && <div className="service-state"><span className="loading-dot"/><div><strong>Preparing AI-assisted explanation…</strong><p>The AI reads the deterministic plan and weather context. It does not invent numbers.</p></div></div>}
-              {aiState.status === "ready" && <div className="ai-guidance" aria-live="polite"><div className="ai-guidance-badge"><span>AI-ASSISTED</span><small>Explanation only — all numbers come from the verified plan above</small></div><div className="ai-guidance-action"><strong>Recommended action</strong><p>{aiState.action}</p></div><div className="ai-guidance-why"><strong>Why</strong><p>{aiState.why}</p></div>{aiState.caution && <div className="ai-guidance-caution"><strong>Caution</strong><p>{aiState.caution}</p></div>}</div>}
-              {aiState.status === "unavailable" && plan && <div className="service-state"><CloudSun size={20}/><div><strong>AI assistance is currently unavailable.</strong><p>The deterministic plan above remains your full recommendation.</p></div></div>}
-            </section><section className="task-card"><div className="task-card-head"><div><p className="section-kicker">04 / FIELD TASKS</p><h2>Session to-do list</h2></div><span>{tasks.filter((item) => !item.completed).length} open</span></div><p className="task-session-note">Stored in this browser session only. Tasks are not shared, authenticated, or persisted to a server.</p><form className="task-form task-form--details" onSubmit={addTask}><input value={taskDraft.title} onChange={(event) => setTaskDraft((current) => ({ ...current, title: event.target.value }))} placeholder="Add a field task" aria-label="Task title"/><input type="date" value={taskDraft.dueDate} onChange={(event) => setTaskDraft((current) => ({ ...current, dueDate: event.target.value }))} aria-label="Task due date"/><select value={taskDraft.priority} onChange={(event) => setTaskDraft((current) => ({ ...current, priority: event.target.value }))} aria-label="Task priority"><option>High</option><option>Medium</option><option>Low</option></select><button className="button button--ochre" type="submit">Add task</button></form>{tasks.length === 0 ? <p className="task-empty">No tasks yet. Add the next action you want to remember.</p> : <div className="task-list">{tasks.map((item) => <label className={`task-item ${item.completed ? "task-item--done" : ""}`} key={item.id}><input type="checkbox" checked={item.completed} onChange={() => setTasks((items) => items.map((current) => current.id === item.id ? { ...current, completed: !current.completed } : current))}/><span>{item.title}<small>Due {item.dueDate} · {item.priority} priority</small></span></label>)}</div>}</section></div></div></section></PageFrame>;
+  return <FarmerIrrigationPlanner PageFrame={PageFrame} />;
 }
+
+function getWeatherImage(weatherCode, condition = "", isDay = true) {
+  const text = String(condition).toLowerCase();
+  const code = Number(weatherCode);
+
+  if (
+    /thunder|lightning/.test(text) ||
+    [1087, 1273, 1276, 1279, 1282].includes(code)
+  ) {
+    return isDay
+      ? "/images/weather/thunderstorm.webp"
+      : "/images/weather/night%20thunderstorm.jpg";
+  }
+
+  if (
+    /snow|blizzard|sleet|ice pellets/.test(text) ||
+    [1066, 1114, 1117, 1204, 1207, 1210, 1213, 1216, 1219, 1222, 1225, 1237, 1249, 1252, 1255, 1258, 1261, 1264].includes(code)
+  ) {
+    return "/images/weather/snow.jpg";
+  }
+
+  if (
+    /rain|drizzle|shower/.test(text) ||
+    [1063, 1072, 1150, 1153, 1168, 1171, 1180, 1183, 1186, 1189, 1192, 1195, 1198, 1201, 1240, 1243, 1246].includes(code)
+  ) {
+    return isDay
+      ? "/images/weather/rain.jpg"
+      : "/images/weather/night%20rain.jpg";
+  }
+
+  if (/smok|haze/.test(text)) {
+    return "/images/weather/smoky%20haze.jpg";
+  }
+
+  if (/fog|mist/.test(text) || [1030, 1135, 1147].includes(code)) {
+    return "/images/weather/fog.webp";
+  }
+
+  if (/partly cloudy/.test(text) || code === 1003) {
+    return "/images/weather/partly%20cloud.webp";
+  }
+
+  if (/overcast|cloudy/.test(text) || [1006, 1009].includes(code)) {
+    return "/images/weather/cloudy.webp";
+  }
+
+  if (/clear|sunny/.test(text) || code === 1000) {
+    return isDay
+      ? "/images/weather/sunny.jpg"
+      : "/images/weather/clear%20night.jpg";
+  }
+
+  return "/images/weather/clear%20sky.webp";
+}
+
+function WeatherVisual({
+  weatherCode,
+  condition,
+  isDay = true,
+  compact = false,
+}) {
+  const image = getWeatherImage(weatherCode, condition, isDay);
+
+  return (
+    <div
+      className={`weather-visual${compact ? " weather-visual--compact" : ""}`}
+      role="img"
+      aria-label={`${condition || "Weather"} illustration`}
+    >
+      <img
+        src={image}
+        alt={condition || "Weather condition"}
+        loading="lazy"
+        onError={(event) => {
+          event.currentTarget.onerror = null;
+          event.currentTarget.src = "/images/weather/clear%20sky.webp";
+        }}
+      />
+    </div>
+  );
+}
+
 
 function WeatherPage() {
   const [location, setLocation] = useState("");
@@ -573,80 +666,834 @@ function WeatherPage() {
   const [message, setMessage] = useState("");
   const [data, setData] = useState(null);
   const [requestMode, setRequestMode] = useState("manual");
-  const [showMap, setShowMap] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [mapPoint, setMapPoint] = useState(null);
+  const mapRef = useRef(null);
+  const markerRef = useRef(null);
 
-  const loadWeatherForCoordinates = async (latitude, longitude, mode) => {
-    setRequestMode(mode); setStatus("loading"); setMessage(""); setData(null);
-    try { setData(await getWeatherForCoordinates(latitude, longitude)); setStatus("success"); }
-    catch (error) { setStatus("error"); setMessage(error.message); }
+
+  const updateMapPoint = (point, map, leaflet) => {
+    setMapPoint(point);
+
+    if (!markerRef.current) {
+      markerRef.current = leaflet.marker(
+        [point.lat, point.lng],
+        { draggable: true }
+      ).addTo(map);
+
+      markerRef.current.bindPopup("Selected weather location");
+
+      markerRef.current.on("dragend", () => {
+        const position = markerRef.current.getLatLng();
+
+        const nextPoint = {
+          lat: position.lat,
+          lng: position.lng,
+        };
+
+        setMapPoint(nextPoint);
+        loadMapWeather(nextPoint);
+      });
+    } else {
+      markerRef.current.setLatLng([point.lat, point.lng]);
+    }
   };
-  const handleMapReady = (map) => {
+
+  const handleMapReady = (map, leaflet) => {
+    mapRef.current = map;
+
     map.on("click", (event) => {
-      setShowMap(false);
-      void loadWeatherForCoordinates(event.latlng.lat, event.latlng.lng, "map");
+      const point = {
+        lat: event.latlng.lat,
+        lng: event.latlng.lng,
+      };
+
+      updateMapPoint(point, map, leaflet);
+      loadMapWeather(point);
     });
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          const point = {
+            lat: coords.latitude,
+            lng: coords.longitude,
+          };
+
+          map.setView(
+            [point.lat, point.lng],
+            Math.max(map.getZoom(), 12)
+          );
+
+          updateMapPoint(point, map, leaflet);
+        },
+        () => {},
+        {
+          enableHighAccuracy: false,
+          timeout: 5000,
+          maximumAge: 60000,
+        }
+      );
+    }
   };
+
+
+  const loadMapWeather = async (selectedPoint = mapPoint) => {
+    if (!selectedPoint) {
+      setStatus("error");
+      setMessage("Click the map to select a location first.");
+      return;
+    }
+
+    setRequestMode("map");
+    setStatus("loading");
+    setMessage("");
+    setData(null);
+
+    try {
+      const result = await getWeatherForCoordinates(
+        selectedPoint.lat,
+        selectedPoint.lng
+      );
+
+      setData(result);
+      setStatus("success");
+    } catch (error) {
+      setStatus("error");
+      setMessage(error.message);
+    }
+  };
+
   const loadWeather = async (event) => {
     event.preventDefault();
-    const query = location.trim();
-    if (!query) { setStatus("error"); setMessage("Enter a town, district, or village to check the weather."); return; }
-    setShowMap(false); setRequestMode("manual"); setStatus("loading"); setMessage(""); setData(null);
-    try { setData(await getWeather(query)); setStatus("success"); }
-    catch (error) { setStatus("error"); setMessage(error.message); }
+
+    if (!location.trim()) {
+      setStatus("error");
+      setMessage("Enter a town, district, or village to check the weather.");
+      return;
+    }
+
+    setRequestMode("manual");
+    setStatus("loading");
+    setMessage("");
+    setData(null);
+
+    try {
+      const result = await getWeather(location.trim());
+      setData(result);
+      setStatus("success");
+    } catch (error) {
+      setStatus("error");
+      setMessage(error.message);
+    }
   };
+
   const loadCurrentLocation = () => {
-    if (!navigator.geolocation) { setStatus("error"); setMessage("Current-location weather is unavailable in this browser. Search for a place manually."); return; }
-    setShowMap(false); setRequestMode("current"); setStatus("loading"); setMessage(""); setData(null);
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setStatus("error");
+      setMessage(
+        "Current-location weather is unavailable in this browser. Search for a place manually."
+      );
+      return;
+    }
+
+    setRequestMode("current");
+    setStatus("loading");
+    setMessage("");
+    setData(null);
+
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        const isWithinIndia = coords.latitude >= 6 && coords.latitude <= 38.5 && coords.longitude >= 68 && coords.longitude <= 97.5;
-        const isAccurateEnough = Number.isFinite(coords.accuracy) && coords.accuracy <= 5_000;
-        if (isWithinIndia && isAccurateEnough) { void loadWeatherForCoordinates(coords.latitude, coords.longitude, "current"); return; }
-        if (isWithinIndia) {
+      async ({ coords }) => {
+        try {
+          const result = await getWeatherForCoordinates(
+            coords.latitude,
+            coords.longitude
+          );
+
+          setData(result);
+          setStatus("success");
+        } catch (error) {
           setStatus("error");
-          setMessage("Your browser location is too imprecise to use safely. Search manually or pick your exact location on the map.");
-          return;
+          setMessage(error.message);
         }
-        setStatus("error");
-        setMessage("Your browser returned a location outside India. Search manually or pick your exact location on the map.");
       },
       (error) => {
         setStatus("error");
-        setMessage(error.code === 1
-          ? "Location permission was denied. Please allow location access or search for a place manually."
-          : error.code === 3
-            ? "Location request timed out. Try again or search for a place manually."
-            : "Current-location weather is unavailable right now. Search for a place manually.");
+
+        if (error.code === 1) {
+          setMessage("Location permission was denied. Please allow location access or search for a place manually.");
+        } else if (error.code === 2) {
+          setMessage("Current-location weather is unavailable right now. Search for a place manually.");
+        } else if (error.code === 3) {
+          setMessage("Location request timed out. Try again or search for a place manually.");
+        } else {
+          setMessage("Current-location weather is unavailable. Search for a place manually.");
+        }
       },
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 0 },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      }
     );
   };
-  const loadingMessage = requestMode === "current"
-    ? "Getting your current location and weather…"
-    : requestMode === "map"
-      ? "Checking weather for the selected map location…"
-      : "Checking the configured weather service…";
 
-  return <PageFrame><section className="weather-page"><div className="content-width weather-head"><div><p className="eyebrow">FIELD TOOL / WEATHER APP</p><h1>Read the sky before you step out.</h1><p className="page-lead">Search a location for current conditions and forecast context when a weather provider is configured.</p></div><div className="weather-icon"><CloudSun size={46}/></div></div><div className="content-width weather-panel"><form className="weather-form" onSubmit={loadWeather}><label htmlFor="weather-location">Location</label><div><input id="weather-location" value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Town, district, or village" autoComplete="off"/><button className="button button--ochre" type="submit" disabled={status === "loading"}>Check weather <ArrowRight size={15}/></button></div></form><div className="weather-location-actions"><button className="button button--location" type="button" onClick={loadCurrentLocation} disabled={status === "loading"}><LocateFixed size={15}/> Use my current location</button><button className="text-button" type="button" onClick={() => setShowMap((current) => !current)} disabled={status === "loading"} aria-expanded={showMap}>{showMap ? "Close map" : "Pick on Map"}</button></div>{showMap && <div className="weather-map-panel"><div className="weather-map-frame"><MapView initialCenter={WORLD_MAP_VIEWPORT} initialZoom={5} onMapReady={handleMapReady} loadingText="Loading map…" errorText="Map is temporarily unavailable. You can select your location manually."/></div></div>}{status === "loading" && <div className="weather-state"><span className="loading-dot"/><div><strong>{loadingMessage}</strong><p>No fallback location is substituted.</p></div></div>}{status === "empty" && <div className="weather-state"><CloudSun size={25}/><div><strong>No location checked yet.</strong><p>Enter a location to begin.</p></div></div>}{status === "error" && <div className="weather-state weather-state--error"><X size={25}/><div><strong>Weather unavailable</strong><p>{message}</p></div></div>}{status === "success" && data && <div className="weather-result" aria-live="polite"><div className="weather-location"><div><p className="section-kicker">CURRENT CONDITIONS</p><div className="weather-result-label">{requestMode === "manual" ? "SEARCH RESULT" : requestMode === "current" ? "CURRENT LOCATION" : "MAP LOCATION"}</div><h2>{data.location.name}{data.location.admin1 ? `, ${data.location.admin1}` : ""}</h2><p>{[data.location.country, `Source: ${data.source}`].filter(Boolean).join(" · ")}</p></div><CloudSun size={38}/></div><div className="weather-current"><div className="weather-temperature"><span>Temperature</span><strong>{Math.round(data.current.temperatureC)}°C</strong><b>{data.current.condition}</b></div><div className="weather-metrics"><div><span>Humidity</span><strong>{data.current.humidityPercent}%</strong></div><div><span>Wind</span><strong>{Math.round(data.current.windSpeedKmh)} km/h</strong></div><div><span>Current status</span><strong>{data.dayNight?.status || "Unknown"}</strong></div></div></div><div className="weather-forecast"><p className="section-kicker">03 / THREE-DAY FORECAST</p><div className="weather-forecast-grid">{data.forecast.map((day) => <article className="weather-day" key={day.date}><span>{day.date}</span><CloudSun size={24}/><strong>{day.condition}</strong><p><b>{Math.round(day.maxTemperatureC)}°</b><span>{Math.round(day.minTemperatureC)}° min</span></p></article>)}</div></div></div>}</div><div className="content-width weather-footnote"><p><span>Service boundary</span> This page reads `VITE_WEATHER_API_URL` and displays data returned by the server-side weather provider; no credentials are bundled in the client.</p></div></section></PageFrame>;
+  const currentIsDay = data?.dayNight?.status !== "Night";
+
+  return (
+    <PageFrame footer="agricultural">
+      <section className="weather-page">
+
+        <div className="content-width weather-head">
+          <div>
+            <p className="eyebrow">FIELD TOOL / WEATHER APP</p>
+            <h1>Read the sky before you step out.</h1>
+            <p className="page-lead">
+              Stay ahead of changing weather with local forecasts and insights that help you plan your farming activities with confidence.
+            </p>
+          </div>
+
+          <div className="weather-icon">
+            <CloudSun size={46} />
+          </div>
+        </div>
+
+        <div className="content-width weather-panel">
+
+          <form className="weather-form" onSubmit={loadWeather}>
+            <label htmlFor="weather-location">Location</label>
+
+            <div>
+              <input
+                id="weather-location"
+                value={location}
+                onChange={(event) => setLocation(event.target.value)}
+                placeholder="e.g. Nashik, Maharashtra"
+              />
+
+              <button className="button button--ochre" type="submit">
+                Check weather <ArrowRight size={15} />
+              </button>
+            </div>
+          </form>
+
+          <div className="weather-location-actions">
+            <button
+              className="button button--location"
+              type="button"
+              onClick={loadCurrentLocation}
+              disabled={status === "loading"}
+            >
+              <LocateFixed size={15} /> Use my current location
+            </button>
+
+            <button
+              className="button button--map"
+              type="button"
+              onClick={() => setMapOpen((value) => !value)}
+            >
+              <LocateFixed size={15} />
+              {mapOpen ? "Close map" : "Pick on Map"}
+            </button>
+
+            <span className="weather-location-hint">
+              Uses your browser location or a selected map point to request
+              weather for exact coordinates.
+            </span>
+          </div>
+
+          {mapOpen && (
+            <div className="weather-map-panel">
+              <div className="weather-map-frame">
+                <MapView
+                  initialCenter={{ lat: 20.5937, lng: 78.9629 }}
+                  initialZoom={5}
+                  onMapReady={handleMapReady}
+                />
+              </div>
+
+              <div className="weather-map-actions">
+                <span>
+                  {mapPoint
+                    ? `Selected coordinates: ${mapPoint.lat.toFixed(5)}, ${mapPoint.lng.toFixed(5)} · Weather updates immediately after map tap.`
+                    : "Click or tap the map to place a marker and load weather."}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {status === "loading" && (
+            <div className="weather-state">
+              <span className="loading-dot" />
+              <strong>
+                {requestMode === "current"
+                  ? "Getting your current location and weather…"
+                  : requestMode === "map"
+                  ? "Checking weather for the selected map location…"
+                  : "Checking the configured weather service…"}
+              </strong>
+            </div>
+          )}
+
+          {status === "empty" && (
+            <div className="weather-state">
+              <CloudSun size={25} />
+              <div>
+                <strong>No location checked yet.</strong>
+                <p>Enter a location to begin.</p>
+              </div>
+            </div>
+          )}
+
+          {status === "error" && (
+            <div className="weather-state weather-state--error">
+              <X size={25} />
+              <div>
+                <strong>Weather unavailable</strong>
+                <p>{message}</p>
+              </div>
+            </div>
+          )}
+
+          {status === "success" && data && (
+            <div className="weather-result" aria-live="polite">
+
+              <div className="weather-location">
+                <div>
+                  <p className="section-kicker">CURRENT CONDITIONS</p>
+
+                  <div className="weather-result-label">
+                    {requestMode === "current"
+                      ? "CURRENT LOCATION"
+                      : requestMode === "map"
+                      ? "MAP LOCATION"
+                      : data.location.resolution === "nearest"
+                      ? "NEAREST AVAILABLE LOCATION"
+                      : "SEARCH RESULT"}
+                  </div>
+
+                  <h2>
+                    {data.location.name}
+                    {data.location.admin1
+                      ? `, ${data.location.admin1}`
+                      : ""}
+                  </h2>
+
+                  <p>
+                    {data.location.country} · Source: {data.source}
+                  </p>
+
+                  {data.location.resolution === "nearest" && (
+                    <p className="weather-nearest-note">
+                      Weather for nearest available location: {data.location.name}
+                    </p>
+                  )}
+                </div>
+
+                <CloudSun size={38} />
+              </div>
+
+              {/* CURRENT WEATHER VISUAL */}
+              <div className="weather-current">
+
+                <div className="weather-temperature">
+                  <span>Temperature</span>
+
+                  <strong>
+                    {Math.round(data.current.temperatureC)}°C
+                  </strong>
+
+                  <b>{data.current.condition}</b>
+                </div>
+
+                <WeatherVisual
+                  weatherCode={data.current.weatherCode}
+                  condition={data.current.condition}
+                  isDay={currentIsDay}
+                />
+
+                <div className="weather-metrics">
+                  <div>
+                    <span>Humidity</span>
+                    <strong>{data.current.humidityPercent}%</strong>
+                  </div>
+
+                  <div>
+                    <span>Wind</span>
+                    <strong>
+                      {Math.round(data.current.windSpeedKmh)} km/h
+                    </strong>
+                  </div>
+
+                  <div className="weather-day-night">
+                    <span>Current status</span>
+                    <strong>{data.dayNight?.status || "Unknown"}</strong>
+
+                    <small>
+                      {data.dayNight?.sunrise && data.dayNight?.sunset
+                        ? `Sunrise ${data.dayNight.sunrise.slice(11, 16)} · Sunset ${data.dayNight.sunset.slice(11, 16)}`
+                        : "Astronomical data unavailable"}
+                    </small>
+                  </div>
+                </div>
+              </div>
+
+              {/* THREE-DAY FORECAST */}
+              <div className="weather-forecast">
+                <p className="section-kicker">03 / THREE-DAY FORECAST</p>
+
+                <div className="weather-forecast-grid">
+                  {data.forecast.map((day) => (
+                    <article className="weather-day" key={day.date}>
+
+                      <span>
+                        {new Date(`${day.date}T12:00:00`).toLocaleDateString(
+                          undefined,
+                          {
+                            weekday: "short",
+                            month: "short",
+                            day: "numeric",
+                          }
+                        )}
+                      </span>
+
+                      <WeatherVisual
+                        weatherCode={day.weatherCode}
+                        condition={day.condition}
+                        compact
+                      />
+
+                      <strong>{day.condition}</strong>
+
+                      <p>
+                        <b>{Math.round(day.maxTemperatureC)}°</b>
+                        <span>{Math.round(day.minTemperatureC)}° min</span>
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+
+            </div>
+          )}
+        </div>
+
+        <div className="content-width weather-footnote">
+
+<p>
+  <span>Weather Information </span>
+  <b>Stay informed about current weather conditions and the
+  upcoming forecast for your selected location. Use these
+  updates to plan your farming activities and make better
+  day-to-day decisions.
+  </b>
+</p>
+        </div>
+
+      </section>
+    </PageFrame>
+  );
 }
+
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const acceptedImageTypes = ["image/jpeg", "image/png", "image/webp"];
 const isAdminUser = (user) => user?.role === "admin";
 
+
 function ImageDetectionPage({ kind = "disease" }) {
-  if (kind !== "disease") return <AnimalIntrusionPage/>;
-  const [file, setFile] = useState(null); const [preview, setPreview] = useState(""); const [inputKey, setInputKey] = useState(0); const [status, setStatus] = useState("empty"); const [message, setMessage] = useState(""); const [result, setResult] = useState(null); const requestRef = useRef(0);
-  const visibleParts = Array.isArray(result?.plantParts) ? result.plantParts.filter((part) => part !== "unknown") : [];
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); disposePlantVillageSecondaryValidator(); }, [preview]);
-  const resetDetection = () => { requestRef.current += 1; if (preview) URL.revokeObjectURL(preview); setFile(null); setPreview(""); setInputKey((value) => value + 1); setStatus("empty"); setMessage(""); setResult(null); };
-  const onFileChange = (event) => { const selected = event.target.files?.[0]; requestRef.current += 1; setMessage(""); setResult(null); setStatus("empty"); if (!selected) return; if (!acceptedImageTypes.includes(selected.type)) { setFile(null); setPreview(""); setStatus("error"); setMessage("Use a JPG, PNG, or WEBP image."); return; } if (!selected.size) { setFile(null); setPreview(""); setStatus("error"); setMessage("The selected image is empty."); return; } if (selected.size > MAX_IMAGE_BYTES) { setFile(null); setPreview(""); setStatus("error"); setMessage("Choose an image smaller than 8 MB."); return; } setFile(selected); setPreview((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(selected); }); };
-  const submit = async (event) => { event.preventDefault(); if (status === "loading") return; if (!file) { setStatus("error"); setMessage("Choose an image before starting the check."); return; } const id = ++requestRef.current; setStatus("loading"); setMessage(""); setResult(null); try { const primary = await detectDisease(file); if (id !== requestRef.current) return; const finalResult = await applyPlantVillageSecondaryValidation(primary, file); if (id !== requestRef.current) return; setResult(finalResult); setStatus("success"); } catch (error) { if (id === requestRef.current) { setStatus("error"); setMessage(error.message); } } };
-  return <PageFrame footer="agricultural"><section className="detection-page"><div className="content-width detection-head"><div><p className="eyebrow">CROP HEALTH / IMAGE CHECK</p><h1>Disease Detection</h1><p className="page-lead">Upload a crop image for the configured Kindwise Crop Health pipeline. Location is not requested or sent.</p></div><div className="detection-boundary"><span>WORKFLOW</span><strong>Image validation → optional gate → Kindwise → result</strong><small>Local38 runs only as a genuine secondary check when its verified model assets are available.</small></div></div><div className="content-width detection-layout"><form className="upload-panel" onSubmit={submit}><p className="section-kicker">01 / UPLOAD IMAGE</p><label className="upload-dropzone" htmlFor="disease-image"><input key={inputKey} id="disease-image" type="file" accept={acceptedImageTypes.join(",")} onChange={onFileChange}/>{preview ? <img src={preview} alt="Selected crop image preview"/> : <div className="upload-empty"><span className="upload-symbol">↑</span><strong>Choose a crop image</strong><span>JPG, PNG, or WEBP up to 8 MB</span></div>}</label><p className="detection-photo-hint"><strong>For better results:</strong> use a clear, well-lit image with the affected plant part and enough surrounding crop context.</p>{file && <div className="file-meta"><span>{file.name}</span><span>{Math.round(file.size / 1024)} KB</span></div>}<div className="upload-actions"><button className="button button--leaf" type="submit" disabled={status === "loading"}>{status === "loading" ? "Checking…" : "Start detection"} <ArrowRight size={15}/></button>{(file || status === "error") && <button className="text-button" type="button" onClick={resetDetection}>Reset image</button>}</div>{status === "error" && <div className="service-state service-state--error"><X size={22}/><div><strong>Unable to continue</strong><p>{message}</p></div></div>}</form><div className="detection-result-panel"><p className="section-kicker">02 / RESULT</p>{status === "empty" && <div className="empty-result detection-empty"><ShieldCheck size={25}/><div><strong>No result yet.</strong><p>No crop, disease, or confidence is generated until a configured provider returns it.</p></div></div>}{status === "loading" && <div className="service-state"><span className="loading-dot"/><div><strong>Analyzing the image…</strong><p>The image is being sent to the configured server-side provider.</p></div></div>}{status === "success" && result && <div className="detection-result" aria-live="polite"><div className="detection-result-head"><div><span>Provider indication</span><strong>{result.diagnosis}</strong>{result.crop && result.crop !== "unknown" && <small className="detection-crop">Crop: {result.crop}{typeof result.cropConfidence === "number" ? ` (${Math.round(result.cropConfidence * 100)}%)` : ""}</small>}</div>{typeof result.confidence === "number" && <div className="detection-confidence"><span>Provider confidence</span><strong>{Math.round(result.confidence * 100)}%</strong></div>}</div>{result.secondaryValidation === "confirmed" && <p className="detection-secondary-confirmed"><ShieldCheck size={15}/> Local38 independently supports this indication.</p>}{result.secondaryValidation === "unavailable" && <p className="detection-secondary-unavailable">The optional Local38 secondary model is unavailable. The primary Kindwise result is shown without pretending that a second check ran.</p>}{result.secondaryValidation === "conflict" && <p className="detection-uncertain">Primary and secondary results conflict, so no disease conclusion is presented.</p>}{(visibleParts.length > 0 || result.imageStatus || result.diagnosticEvidence) && <div className="detection-image-meta">{visibleParts.length > 0 && <span>Visible parts: {visibleParts.join(", ").replaceAll("_", " ")}</span>}{result.imageStatus && <span>Image check: {result.imageStatus.replaceAll("_", " ").toLowerCase()}</span>}{result.diagnosticEvidence && <span>Evidence: {result.diagnosticEvidence.toLowerCase()}</span>}</div>}{result.uncertain === true && <p className="detection-uncertain">The provider reported uncertainty. Upload a clearer image or seek expert confirmation.</p>}{result.note && <p className="detection-result-note">{result.note}</p>}<p className="detection-disclaimer">This image-based indication is not a substitute for laboratory or agricultural-expert diagnosis.</p><DiseaseActionGuidance result={result} onCheckAnother={resetDetection}/></div>}{status === "error" && <div className="empty-result detection-empty"><ShieldCheck size={25}/><div><strong>Result unavailable</strong><p>Nothing was inferred or fabricated. Review the configuration or error above.</p></div></div>}</div></div></section></PageFrame>;
+  if (kind !== "disease") return <AnimalIntrusionPage />;
+  return <DiseaseDetectionPage />;
+}
+
+function DiseaseDetectionPage() {
+
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState("");
+  const [inputKey, setInputKey] = useState(0);
+  const [status, setStatus] = useState("empty");
+  const [message, setMessage] = useState("");
+  const [result, setResult] = useState(null);
+  const requestRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  useEffect(() => {
+    return () => {
+      disposePlantVillageSecondaryValidator();
+    };
+  }, []);
+
+  const resetDetection = () => {
+    requestRef.current += 1;
+
+    if (preview) URL.revokeObjectURL(preview);
+
+    setFile(null);
+    setPreview("");
+    setInputKey((value) => value + 1);
+    setStatus("empty");
+    setMessage("");
+    setResult(null);
+  };
+
+  const onFileChange = (event) => {
+    const selected = event.target.files?.[0];
+
+    requestRef.current += 1;
+    setMessage("");
+    setResult(null);
+    setStatus("empty");
+
+    if (!selected) return;
+
+    const failValidation = (validationMessage) => {
+      setFile(null);
+      setPreview((current) => {
+        if (current) URL.revokeObjectURL(current);
+        return "";
+      });
+      setStatus("error");
+      setMessage(validationMessage);
+      event.target.value = "";
+    };
+
+    if (!acceptedImageTypes.includes(selected.type)) {
+      failValidation("Use a JPG, PNG, or WEBP image.");
+      return;
+    }
+
+    if (!selected.size) {
+      failValidation("The selected image is empty.");
+      return;
+    }
+
+    if (selected.size > MAX_IMAGE_BYTES) {
+      failValidation("Choose an image smaller than 8 MB.");
+      return;
+    }
+
+    setFile(selected);
+
+    setPreview((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return URL.createObjectURL(selected);
+    });
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+
+    if (status === "loading") return;
+
+    if (!file) {
+      setStatus("error");
+      setMessage("Choose an image before starting the check.");
+      return;
+    }
+
+    const id = ++requestRef.current;
+
+    setStatus("loading");
+    setMessage("");
+    setResult(null);
+
+    try {
+      const primary = await detectDisease(file);
+
+      if (id !== requestRef.current) return;
+
+      const finalResult = await applyPlantVillageSecondaryValidation(
+        primary,
+        file
+      );
+
+      if (id !== requestRef.current) return;
+
+      setResult(finalResult);
+      setStatus("success");
+    } catch (error) {
+      if (id === requestRef.current) {
+        setStatus("error");
+        setMessage(error.message || "Disease detection is unavailable.");
+      }
+    }
+  };
+
+  const cropName =
+    result?.crop && result.crop !== "unknown"
+      ? result.crop
+          .replaceAll("_", " ")
+          .replace(/\b\w/g, (character) => character.toUpperCase())
+      : "Could not confidently identify";
+
+  const diseaseName =
+    result?.status === "healthy_or_no_visible_disease"
+      ? "Healthy — no verified disease class detected"
+      : result?.diagnosis || "Disease could not be determined";
+
+  const hasCropConfidence =
+    typeof result?.cropConfidence === "number" &&
+    Number.isFinite(result.cropConfidence);
+
+  const hasDiseaseConfidence =
+    typeof result?.confidence === "number" &&
+    Number.isFinite(result.confidence);
+
+  return (
+    <PageFrame footer="agricultural">
+      <section className="detection-page">
+        <div className="content-width detection-head">
+          <div>
+            <p className="eyebrow">CROP HEALTH / IMAGE CHECK</p>
+            <h1>Disease Detection</h1>
+            <p className="page-lead">
+              Upload a clear crop image to identify supported crops and
+              evaluate visible disease indications. Results depend on
+              image quality and verified provider coverage.
+            </p>
+          </div>
+
+          <div className="detection-boundary">
+            <span>WORKFLOW</span>
+            <strong>
+              Image gate → Kindwise → optional Local38 validation
+            </strong>
+            <small>
+              Local38 is a secondary validator, not a replacement for
+              the primary provider.
+            </small>
+          </div>
+        </div>
+
+        <div className="content-width detection-layout">
+          <form className="upload-panel" onSubmit={submit}>
+            <p className="section-kicker">UPLOAD CROP IMAGE</p>
+
+            <label className="upload-dropzone" htmlFor="disease-image">
+              <input
+                key={inputKey}
+                id="disease-image"
+                type="file"
+                accept={acceptedImageTypes.join(",")}
+                onChange={onFileChange}
+              />
+
+              {preview ? (
+                <img src={preview} alt="Selected crop image preview" />
+              ) : (
+                <div className="upload-empty">
+                  <span className="upload-symbol">↑</span>
+                  <strong>Choose a crop image</strong>
+                  <span>JPG, PNG, or WEBP up to 8 MB</span>
+                </div>
+              )}
+            </label>
+
+            <p className="detection-photo-hint">
+              <strong>For better results:</strong> use a clear,
+              well-lit image showing the affected plant part and
+              enough surrounding crop context.
+            </p>
+
+            {file && (
+              <div className="file-meta">
+                <span>{file.name}</span>
+                <span>{Math.round(file.size / 1024)} KB</span>
+              </div>
+            )}
+
+            <div className="upload-actions">
+              <button
+                className="button button--leaf"
+                type="submit"
+                disabled={status === "loading"}
+              >
+                {status === "loading" ? "Checking…" : "Start detection"}
+                <ArrowRight size={15} />
+              </button>
+
+              {(file || status === "error") && (
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={resetDetection}
+                >
+                  Reset image
+                </button>
+              )}
+            </div>
+
+            {status === "error" && (
+              <div
+                className="service-state service-state--error"
+                role="alert"
+              >
+                <X size={22} />
+                <div>
+                  <strong>Unable to continue</strong>
+                  <p>{message}</p>
+                </div>
+              </div>
+            )}
+          </form>
+
+          <div className="detection-result-panel">
+            <p className="section-kicker">DETECTION RESULT</p>
+
+            {status === "empty" && (
+              <div className="empty-result detection-empty">
+                <ShieldCheck size={25} />
+                <div>
+                  <strong>No result yet.</strong>
+                  <p>
+                    Upload a crop image to begin. No crop or disease
+                    result is generated before the configured
+                    detection workflow responds.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {status === "loading" && (
+              <div className="service-state">
+                <span className="loading-dot" />
+                <div>
+                  <strong>Analyzing the image…</strong>
+                  <p>
+                    The configured image-validation and crop-health
+                    services are processing the image.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {status === "success" && result && (
+              <div className="detection-result" aria-live="polite">
+
+                {/* SECTION 1 */}
+                <section
+                  className="disease-guidance-section"
+                  aria-labelledby="crop-identification-heading"
+                >
+                  <p className="section-kicker">
+                    01 / CROP IDENTIFICATION
+                  </p>
+
+                  <h2 id="crop-identification-heading">
+                    Crop Identification
+                  </h2>
+
+                  <div className="detection-result-head">
+                    <div>
+                      <span>Identified crop</span>
+                      <strong>{cropName}</strong>
+                    </div>
+
+                    {hasCropConfidence && (
+                      <div className="detection-confidence">
+                        <span>Crop confidence</span>
+                        <strong>
+                          {Math.round(result.cropConfidence * 100)}%
+                        </strong>
+                      </div>
+                    )}
+                  </div>
+
+                  {result.crop === "unknown" && (
+                    <p className="detection-uncertain">
+                      The crop could not be confidently identified.
+                      Try a clearer image showing more of the plant.
+                    </p>
+                  )}
+                </section>
+
+                {/* SECTION 2 */}
+                <section
+                  className="disease-guidance-section"
+                  aria-labelledby="disease-detection-heading"
+                >
+                  <p className="section-kicker">
+                    02 / DIAGNOSIS
+                  </p>
+
+                  <h2 id="disease-detection-heading">
+                    Disease Detection
+                  </h2>
+
+                  <div className="detection-result-head">
+                    <div>
+                      <span>Detection result</span>
+                      <strong>{diseaseName}</strong>
+                    </div>
+
+                    {hasDiseaseConfidence && (
+                      <div className="detection-confidence">
+                        <span>Provider confidence</span>
+                        <strong>
+                          {Math.round(result.confidence * 100)}%
+                        </strong>
+                      </div>
+                    )}
+                  </div>
+
+                  {result.secondaryValidation === "confirmed" && (
+                    <p className="detection-secondary-confirmed">
+                      <ShieldCheck size={15} />
+                      Local38 independently supports this indication.
+                    </p>
+                  )}
+
+                  {result.secondaryValidation === "conflict" && (
+                    <p className="detection-uncertain">
+                      Primary and secondary results conflict.
+                      A confirmed disease conclusion is not presented.
+                    </p>
+                  )}
+
+                  {result.uncertain === true && (
+                    <p className="detection-uncertain">
+                      The detection is uncertain. Upload a clearer
+                      image or seek confirmation from an agricultural
+                      expert.
+                    </p>
+                  )}
+
+
+                </section>
+
+                <DiseaseActionGuidance
+                  result={result}
+                  onCheckAnother={resetDetection}
+                />
+              </div>
+            )}
+
+            {status === "error" && (
+              <div className="empty-result detection-empty">
+                <ShieldCheck size={25} />
+                <div>
+                  <strong>Result unavailable</strong>
+                  <p>
+                    No diagnosis was generated. Review the
+                    configuration or error message above.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    </PageFrame>
+  );
 }
 
 function AnimalIntrusionPage() {
-  return <PageFrame footer="agricultural"><section className="detection-page intrusion-page"><div className="content-width detection-head"><div><p className="eyebrow">AI + CV / FARM SAFETY</p><h1>Animal / Farm Intrusion Detection</h1><p className="page-lead">Use a local live camera for on-device object monitoring, or keep the existing upload workflow separate for one-time analysis.</p></div><div className="detection-boundary"><span>ON-DEVICE WORKFLOW</span><strong>Camera → COCO-SSD → Visual event</strong><small>Live webcam frames remain in your browser.</small></div></div><div className="content-width intrusion-page__layout"><LiveIntrusionMonitor/><IntrusionUploadPanel/></div><div className="content-width detection-notes"><span>Important limitation</span><p>This is an on-device object-detection MVP. It identifies supported visual objects in the camera frame; it does not determine whether a detected person is authorized or whether an event constitutes a real security breach.</p></div></section></PageFrame>;
+  return <PageFrame footer="agricultural"><section className="detection-page intrusion-page"><div className="content-width detection-head"><div><p className="eyebrow">AI + CV / FARM SAFETY</p><h1>Animal / Farm Intrusion Detection</h1><p className="page-lead">Use a local live camera for on-device object monitoring, or keep the existing upload workflow separate for one-time analysis.</p></div><div className="detection-boundary"><span>INTRUSION DETECTION</span><strong>Camera → Intrusion Analysis → Detection Result</strong><small>Camera frames are processed locally in your browser.</small></div></div><div className="content-width intrusion-page__layout"><LiveIntrusionMonitor/><IntrusionUploadPanel/></div></section></PageFrame>;
 }
 
 
@@ -697,7 +1544,7 @@ function SoilAnalysisPage() {
   };
   const hasUsableSoilResult = status === "success" && result?.imageStatus === "soil_image";
 
-  return <PageFrame footer="agricultural"><section className="soil-analysis-page"><div className="content-width soil-analysis-head"><div><p className="eyebrow">FIELD TOOL / SOIL ANALYSIS</p><h1>Read the visible soil surface with care.</h1><p className="page-lead">Upload a clear soil image for cautious AI-based observations and general crop, irrigation, and soil-management context.</p></div><div className="soil-analysis-boundary"><span>IMAGE-BASED WORKFLOW</span><strong>Upload → Validate → AI observation → General guidance</strong><small>No laboratory or sensor measurements are inferred.</small></div></div><div className="content-width soil-analysis-layout"><form className="upload-panel soil-analysis-upload" onSubmit={submit}><p className="section-kicker">01 / UPLOAD SOIL IMAGE</p><label className="upload-dropzone" htmlFor="soil-analysis-image"><input key={inputKey} id="soil-analysis-image" type="file" accept={acceptedImageTypes.join(",")} onChange={onFileChange}/>{preview ? <img src={preview} alt="Selected soil image preview"/> : <div className="upload-empty"><span className="upload-symbol">↑</span><strong>Choose a soil image</strong><span>JPG, PNG, or WEBP up to 8 MB</span></div>}</label><p className="soil-analysis-photo-hint">Use a clear, well-lit photo showing the soil surface. Avoid filters, heavy blur, or distant field views.</p>{file && <div className="file-meta"><span>{file.name}</span><span>{Math.round(file.size / 1024)} KB</span></div>}<div className="upload-actions"><button className="button button--leaf" type="submit" disabled={status === "loading"}>{status === "loading" ? "Analyzing…" : "Analyze soil image"} <ArrowRight size={15}/></button>{(file || status === "validation") && <button className="text-button" type="button" onClick={resetAnalysis}>Reset image</button>}</div>{status === "validation" && <div className="service-state service-state--error" role="alert"><X size={21}/><div><strong>Image validation failed</strong><p>{message}</p></div></div>}</form><div className="soil-analysis-results"><p className="section-kicker">02 / AI IMAGE ANALYSIS</p>{(status === "empty" || status === "validation") && <div className="empty-result soil-analysis-empty"><Droplets size={25}/><div><strong>No analysis yet.</strong><p>Upload a soil image to begin. No result is generated until the configured AI provider responds.</p></div></div>}{status === "loading" && <div className="service-state"><span className="loading-dot"/><div><strong>Analyzing the soil image…</strong><p>The validated image is being sent to the configured server-side AI provider.</p></div></div>}{status === "unconfigured" && <div className="service-state"><X size={21}/><div><strong>AI soil analysis is not configured.</strong><p>{message}</p></div></div>}{status === "error" && <div className="service-state service-state--error"><X size={21}/><div><strong>Analysis unavailable</strong><p>{message || "No soil characteristics or guidance were generated."}</p></div></div>}{status === "success" && result && !hasUsableSoilResult && <div className="service-state service-state--error" role="status"><X size={21}/><div><strong>AI could not confirm a usable soil image.</strong><p>{result.note}</p></div></div>}{hasUsableSoilResult && <div className="soil-analysis-result" aria-live="polite"><div className="soil-analysis-primary"><span>Likely soil type</span><h2>{result.likelySoilType}</h2><p>{result.note}</p><small>AI image observation only</small></div><div className="soil-analysis-result-grid"><article><h3>Visible texture and characteristics</h3><ul>{result.visibleCharacteristics.map((item) => <li key={item}>{item}</li>)}</ul></article><article><h3>Potentially suitable crops</h3><ul>{result.suitableCrops.map((item) => <li key={item}>{item}</li>)}</ul></article><article><h3>General irrigation guidance</h3><ul>{result.irrigationAdvice.map((item) => <li key={item}>{item}</li>)}</ul></article><article><h3>Basic soil-management guidance</h3><ul>{result.managementAdvice.map((item) => <li key={item}>{item}</li>)}</ul></article></div></div>}</div></div><div className="content-width soil-analysis-footnote"><ShieldCheck size={18}/><p><span>Laboratory testing note</span> An ordinary soil image cannot measure exact pH, NPK, moisture percentage, electrical conductivity, temperature, or other laboratory or sensor values. Use a laboratory soil test when measured nutrient or chemistry values are needed.</p></div></section></PageFrame>;
+  return <PageFrame footer="agricultural"><section className="soil-analysis-page"><div className="content-width soil-analysis-head"><div><p className="eyebrow">FIELD TOOL / SOIL ANALYSIS</p><h1>Read the visible soil surface with care.</h1><p className="page-lead">Understand your soil’s visible texture and characteristics to support better field decisions.</p></div><div className="soil-analysis-boundary"><span>SOIL IMAGE INSIGHTS</span><strong>Upload → Image Validation → Visual Analysis → Soil Care Recommendations</strong><small>Explore visible soil characteristics and receive practical guidance for better soil management.</small></div></div><div className="content-width soil-analysis-layout"><form className="upload-panel soil-analysis-upload" onSubmit={submit}><p className="section-kicker">01 / UPLOAD SOIL IMAGE</p><label className="upload-dropzone" htmlFor="soil-analysis-image"><input key={inputKey} id="soil-analysis-image" type="file" accept={acceptedImageTypes.join(",")} onChange={onFileChange}/>{preview ? <img src={preview} alt="Selected soil image preview"/> : <div className="upload-empty"><span className="upload-symbol">↑</span><strong>Choose a soil image</strong><span>JPG, PNG, or WEBP up to 8 MB</span></div>}</label><p className="soil-analysis-photo-hint">Use a clear, well-lit photo showing the soil surface. Avoid filters, heavy blur, or distant field views.</p>{file && <div className="file-meta"><span>{file.name}</span><span>{Math.round(file.size / 1024)} KB</span></div>}<div className="upload-actions"><button className="button button--leaf" type="submit" disabled={status === "loading"}>{status === "loading" ? "Analyzing…" : "Analyze soil image"} <ArrowRight size={15}/></button>{(file || status === "validation") && <button className="text-button" type="button" onClick={resetAnalysis}>Reset image</button>}</div>{status === "validation" && <div className="service-state service-state--error" role="alert"><X size={21}/><div><strong>Image validation failed</strong><p>{message}</p></div></div>}</form><div className="soil-analysis-results"><p className="section-kicker">02 / AI IMAGE ANALYSIS</p>{(status === "empty" || status === "validation") && <div className="empty-result soil-analysis-empty"><Droplets size={25}/><div><strong>No analysis yet.</strong><p>Upload a soil image to begin. No result is generated until the configured AI provider responds.</p></div></div>}{status === "loading" && <div className="service-state"><span className="loading-dot"/><div><strong>Analyzing the soil image…</strong><p>The validated image is being sent to the configured server-side AI provider.</p></div></div>}{status === "unconfigured" && <div className="service-state"><X size={21}/><div><strong>AI soil analysis is not configured.</strong><p>{message}</p></div></div>}{status === "error" && <div className="service-state service-state--error"><X size={21}/><div><strong>Analysis unavailable</strong><p>{message || "No soil characteristics or guidance were generated."}</p></div></div>}{status === "success" && result && !hasUsableSoilResult && <div className="service-state service-state--error" role="status"><X size={21}/><div><strong>AI could not confirm a usable soil image.</strong><p>{result.note}</p></div></div>}{hasUsableSoilResult && <div className="soil-analysis-result" aria-live="polite"><div className="soil-analysis-primary"><span>Likely soil type</span><h2>{result.likelySoilType}</h2><p>{result.note}</p><small>AI image observation only</small></div><div className="soil-analysis-result-grid"><article><h3>Visible texture and characteristics</h3><ul>{result.visibleCharacteristics.map((item) => <li key={item}>{item}</li>)}</ul></article><article><h3>Potentially suitable crops</h3><ul>{result.suitableCrops.map((item) => <li key={item}>{item}</li>)}</ul></article><article><h3>General irrigation guidance</h3><ul>{result.irrigationAdvice.map((item) => <li key={item}>{item}</li>)}</ul></article><article><h3>Basic soil-management guidance</h3><ul>{result.managementAdvice.map((item) => <li key={item}>{item}</li>)}</ul></article></div></div>}</div></div></section></PageFrame>;
 }
 
 const eventData = [
@@ -1042,7 +1889,7 @@ function ProfilePage() { const { user, isAuthenticated, logout } = useAuth(); re
 function CropRecommendationPage() {
   const [soil, setSoil] = useState(""); const [crop, setCrop] = useState("");
   const guidance = getCropReferenceGuidance(soil, crop);
-  return <PageFrame footer="agricultural"><section className="recommendation-only-page"><div className="content-width"><p className="eyebrow">FIELD GUIDE / CROP REFERENCE</p><h1>View crop reference directions with the soil in mind.</h1><p className="page-lead">This tool provides reference crop directions from the available local ruleset. It is not an AI prediction, best-crop claim, or agronomic diagnosis.</p><div className="recommendation-only-panel"><div className="recommendation-only-copy"><p className="section-kicker">LOCAL REFERENCE RULESET</p><h2>Start with two known inputs.</h2><p>Select a crop to view its reference direction for the selected soil type. Review local conditions and real soil-test results before acting.</p><Link href="/guide/soil-types" className="text-link">Read soil types <ArrowRight size={15}/></Link></div><div className="recommendation-controls"><label>Soil type<select value={soil} onChange={(event) => setSoil(event.target.value)}><option value="" disabled>Select soil type</option>{soilOptions.map((item) => <option key={item}>{item}</option>)}</select></label><label>Crop type<select value={crop} onChange={(event) => setCrop(event.target.value)}><option value="" disabled>Select crop type</option>{cropOptions.map((item) => <option key={item}>{item}</option>)}</select></label>{guidance.status === "available" ? <div className="recommendation-result reference-result"><span>Reference direction</span><strong>{guidance.entry.referenceDirection}</strong><p><strong>Selected soil:</strong> {soil}</p><p><strong>Selected crop:</strong> {crop}</p><p className="reference-provenance"><strong>Source:</strong> {guidance.entry.source}</p><p className="reference-limit"><strong>Limitation:</strong> {guidance.entry.limitations}</p></div> : <div className="empty-result recommendation-empty"><Leaf size={22}/><div><strong>{guidance.status === "incomplete" ? "Select field context" : "No reference direction available"}</strong><p>{guidance.message}</p></div></div>}</div></div></div></section></PageFrame>;
+  return <PageFrame footer="agricultural"><section className="recommendation-only-page"><div className="content-width"><p className="eyebrow">FIELD GUIDE / CROP REFERENCE</p><h1>View crop reference directions with the soil in mind.</h1><p className="page-lead">These recommendations are based on the available local crop ruleset and are intended as general guidance. Actual crop suitability may vary with soil, weather, water availability, and local farming conditions.</p><div className="recommendation-only-panel"><div className="recommendation-only-copy"><p className="section-kicker">LOCAL REFERENCE RULESET</p><h2>Start with two known inputs.</h2><p>Select a crop to view its reference direction for the selected soil type. Review local conditions and real soil-test results before acting.</p><Link href="/guide/soil-types" className="text-link">Read soil types <ArrowRight size={15}/></Link></div><div className="recommendation-controls"><label>Soil type<select value={soil} onChange={(event) => setSoil(event.target.value)}><option value="" disabled>Select soil type</option>{soilOptions.map((item) => <option key={item}>{item}</option>)}</select></label><label>Crop type<select value={crop} onChange={(event) => setCrop(event.target.value)}><option value="" disabled>Select crop type</option>{cropOptions.map((item) => <option key={item}>{item}</option>)}</select></label>{guidance.status === "available" ? <div className="recommendation-result reference-result"><span>Reference direction</span><strong>{guidance.entry.referenceDirection}</strong><p><strong>Selected soil:</strong> {soil}</p><p><strong>Selected crop:</strong> {crop}</p><p className="reference-provenance"><strong>Source:</strong> {guidance.entry.source}</p><p className="reference-limit"><strong>Limitation:</strong> {guidance.entry.limitations}</p></div> : <div className="empty-result recommendation-empty"><Leaf size={22}/><div><strong>{guidance.status === "incomplete" ? "Select field context" : "No reference direction available"}</strong><p>{guidance.message}</p></div></div>}</div></div></div></section></PageFrame>;
 }
 
 function ChatbotPage() {
@@ -1108,7 +1955,7 @@ function DiseaseFarmIntrusionOverviewPage() {
             <ShieldCheck size={24} aria-hidden="true" />
             <h2>{t("Animal & Farm Intrusion")}</h2>
             <p>{t("Monitor possible animals or people entering the farm area.")}</p>
-            <Link href="/animal-intrusion" className="button button--gold">{t("Open Monitoring")} <ArrowRight size={15} /></Link>
+            <Link href="/animal-intrusion" className="button button--pink">{t("Open Monitoring")} <ArrowRight size={15} /></Link>
           </article>
         </div>
       </section>
@@ -1396,7 +2243,7 @@ function MarketPricesPage() {
           <div>
             <p className="eyebrow">MARKET / KRISHAK</p>
             <h1>Mandi Market Prices</h1>
-            <p className="page-lead">Check current commodity prices at agricultural markets. Data sourced from Agmarknet (data.gov.in) when configured.</p>
+            <p className="page-lead">Explore agricultural market prices and stay informed about commodity trends to support smarter selling decisions.</p>
           </div>
           <div className="market-badge"><IndianRupee size={38}/></div>
         </div>
@@ -1428,7 +2275,7 @@ function MarketPricesPage() {
             {status === "idle" && (
               <div className="empty-result empty-result--wide">
                 <IndianRupee size={28}/>
-                <div><strong>Enter a commodity or filter and check prices.</strong><p>Prices require the DATA_GOV_API_KEY to be configured on the server.</p></div>
+                <div><strong>Explore commodity prices and market trends to make more informed selling decisions.</strong><p>Live market prices are available when the market data service is configured.</p></div>
               </div>
             )}
             {status === "loading" && <div className="service-state"><span className="loading-dot"/><div><strong>Fetching market prices…</strong><p>Requesting data from Agmarknet via the server.</p></div></div>}

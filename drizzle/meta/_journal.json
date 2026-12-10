@@ -15,6 +15,13 @@
       "when": 1787401212089,
       "tag": "0001_numerous_doctor_strange",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1789494332081,
+      "tag": "0002_worthless_penance",
+      "breakpoints": true
     }
   ]
 }

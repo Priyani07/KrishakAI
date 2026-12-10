@@ -283,9 +283,33 @@ export function getDiseaseKnowledge(diagnosisId) {
   return DISEASE_KNOWLEDGE_BASE.find((entry) => entry.diagnosisId === diagnosisId) || null;
 }
 
-export function getDiseaseKnowledgeByModelLabel(label) {
+export function getDiseaseKnowledgeByModelLabel(label, crop) {
   const normalizedLabel = normalize(label);
-  return DISEASE_KNOWLEDGE_BASE.find((entry) => entry.acceptedModelLabels.some((acceptedLabel) => normalize(acceptedLabel) === normalizedLabel)) || null;
+
+  if (!normalizedLabel) return null;
+
+  // First prefer an exact match from the verified disease knowledge base.
+  const exactMatch = DISEASE_KNOWLEDGE_BASE.find((entry) =>
+    entry.acceptedModelLabels.some(
+      (acceptedLabel) => normalize(acceptedLabel) === normalizedLabel
+    )
+  );
+
+  if (exactMatch) return exactMatch;
+
+  // Crop-specific aliases prevent generic disease names from being
+  // incorrectly matched to a different crop.
+  const normalizedCrop = normalize(crop);
+
+  const cropSpecificAliases = {
+    tomato: {
+      "early blight": "tomato_early_blight",
+    },
+  };
+
+  const diagnosisId = cropSpecificAliases[normalizedCrop]?.[normalizedLabel];
+
+  return diagnosisId ? getDiseaseKnowledge(diagnosisId) : null;
 }
 
 export function getSupportedDiagnosisIds() {

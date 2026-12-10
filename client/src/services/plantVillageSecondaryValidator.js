@@ -2,7 +2,8 @@ const LOCAL_MODEL_NAME = "PlantVillage Local38 MobileNetV2";
 const LOCAL_MODEL_VERSION = "2026-08-23";
 const INPUT_SIZE = 128;
 const EXPECTED_CLASS_COUNT = 38;
-
+const LOCAL_MIN_CONFIDENCE = 0.8;
+const LOCAL_MIN_CONFIDENCE_MARGIN = 0.15;
 const MODEL_ASSETS = Object.freeze({
   manifest: {
     url: "/manus-storage/artifact_manifest_2a78ed24.json",
@@ -115,15 +116,40 @@ export function getLocalPlantVillageMapping(rawLabel) {
 
 export function decodeLocalPlantVillageOutput(probabilities, labels) {
   const values = Array.from(probabilities || []);
-  if (values.length !== EXPECTED_CLASS_COUNT || values.some((value) => !Number.isFinite(value))) throw new Error("The local model returned an invalid output.");
-  const classIndex = values.reduce((bestIndex, value, index) => (value > values[bestIndex] ? index : bestIndex), 0);
-  const rawLabel = assertExactLabels(labels)[String(classIndex)];
+
+  if (
+    values.length !== EXPECTED_CLASS_COUNT ||
+    values.some(
+      (value) =>
+        !Number.isFinite(value) ||
+        value < 0 ||
+        value > 1
+    )
+  ) {
+    throw new Error("The local model returned an invalid output.");
+  }
+
+  const ranked = values
+    .map((confidence, classIndex) => ({
+      classIndex,
+      confidence,
+    }))
+    .sort((a, b) => b.confidence - a.confidence);
+
+  const best = ranked[0];
+  const runnerUp = ranked[1];
+
+  const labelMap = assertExactLabels(labels);
+  const rawLabel = labelMap[String(best.classIndex)];
+
   return {
     model: LOCAL_MODEL_NAME,
     modelVersion: LOCAL_MODEL_VERSION,
-    classIndex,
+    classIndex: best.classIndex,
     rawLabel,
-    confidence: values[classIndex],
+    confidence: best.confidence,
+    runnerUpConfidence: runnerUp.confidence,
+    confidenceMargin: best.confidence - runnerUp.confidence,
     mapping: getLocalPlantVillageMapping(rawLabel),
   };
 }
@@ -144,10 +170,38 @@ function primaryComparableResult(primaryResult) {
 
 export function reconcilePrimaryWithLocalSecondary(primaryResult, localResult) {
   const primary = primaryComparableResult(primaryResult);
-  if (!primary) return { ...primaryResult, secondaryValidation: "not_applicable" };
-  if (!localResult?.mapping) return { ...primaryResult, secondaryValidation: "not_applicable" };
-  const agrees = primary.crop === localResult.mapping.crop && primary.diagnosisId === localResult.mapping.diagnosisId;
-  if (agrees) return { ...primaryResult, secondaryValidation: "confirmed" };
+
+  if (!primary) {
+    return {
+      ...primaryResult,
+      secondaryValidation: "not_applicable",
+    };
+  }
+
+  if (
+    !localResult?.mapping ||
+    !Number.isFinite(localResult.confidence) ||
+    !Number.isFinite(localResult.confidenceMargin) ||
+    localResult.confidence < LOCAL_MIN_CONFIDENCE ||
+    localResult.confidenceMargin < LOCAL_MIN_CONFIDENCE_MARGIN
+  ) {
+    return {
+      ...primaryResult,
+      secondaryValidation: "not_applicable",
+    };
+  }
+
+  const agrees =
+    primary.crop === localResult.mapping.crop &&
+    primary.diagnosisId === localResult.mapping.diagnosisId;
+
+  if (agrees) {
+    return {
+      ...primaryResult,
+      secondaryValidation: "confirmed",
+    };
+  }
+
   return {
     ...primaryResult,
     status: "unknown",

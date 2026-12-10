@@ -60,6 +60,8 @@ describe("Disease client boundary", () => {
     const form = fetchMock.mock.calls[0][1].body;
     expect([...form.keys()]).toEqual(["image"]);
     expect(form.get("image").name).toBe("leaf.png");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/test-disease");
+    expect(fetchMock.mock.calls[0][1].method).toBe("POST");
   });
 
   it("rejects a malformed success response", async () => {

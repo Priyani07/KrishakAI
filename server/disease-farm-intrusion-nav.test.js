@@ -1,152 +1,142 @@
-/**
- * disease-farm-intrusion-nav.test.js
- *
- * Reads and verifies the ACTUAL source files (App.jsx and voiceNavigation.js)
- * so that a wrong href value in production code causes this test to FAIL.
- *
- * The previous version used hardcoded in-test stubs labelled
- * "These mirror the values in client/src/App.jsx" — those tests passed
- * regardless of what App.jsx actually contained and provided no real coverage.
- * This version reads the real source, giving genuine regression protection.
- */
+
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const appSource = fs.readFileSync(path.join(here, "../client/src/App.jsx"), "utf8");
-const voiceSource = fs.readFileSync(path.join(here, "../client/src/voiceNavigation.js"), "utf8");
+const appSource = fs.readFileSync(
+  path.join(here, "../client/src/App.jsx"),
+  "utf8",
+);
+const voiceSource = fs.readFileSync(
+  path.join(here, "../client/src/voiceNavigation.js"),
+  "utf8",
+);
 
-// ─── navItems ────────────────────────────────────────────────────────────────
+describe("navItems — actual App.jsx", () => {
+  const match = appSource.match(/const navItems = \[([\s\S]*?)\];/);
+  const block = match?.[1] || "";
 
-describe("navItems — verified against actual App.jsx", () => {
-  // Extract the navItems array block so assertions are scoped correctly.
-  const navItemsMatch = appSource.match(/const navItems = \[([\s\S]*?)\];/);
-  const navItemsBlock = navItemsMatch ? navItemsMatch[1] : "";
-
-  it('navItems block is present in App.jsx', () => {
-    expect(navItemsMatch).not.toBeNull();
+  it("defines navItems", () => {
+    expect(match).not.toBeNull();
   });
 
-  it('navItems "Disease Detection & Farm Intrusion" entry links to /disease-farm-intrusion', () => {
-    // Exact string match — will fail if the href is changed to /disease-detection.
-    expect(navItemsBlock).toContain(
-      '{ href: "/disease-farm-intrusion", label: "Disease Detection & Farm Intrusion" }'
-    );
+  it("links Disease Detection & Farm Intrusion to its overview route", () => {
+    expect(block).toContain('href: "/disease-farm-intrusion"');
+    expect(block).toContain('label: "Disease Detection & Farm Intrusion"');
   });
 
-  it('navItems does NOT link "Disease Detection & Farm Intrusion" directly to /disease-detection', () => {
-    // Any line containing the label must not pair it with /disease-detection.
-    const labelLine = navItemsBlock
+  it("does not point the overview navigation item directly to disease detection", () => {
+    const entry = block
       .split("\n")
-      .find((l) => l.includes('Disease Detection & Farm Intrusion'));
-    if (labelLine) {
-      expect(labelLine).not.toContain('/disease-detection');
-    }
+      .find((line) => line.includes("Disease Detection & Farm Intrusion"));
+
+    expect(entry).toBeDefined();
+    expect(entry).toContain("/disease-farm-intrusion");
+    expect(entry).not.toContain("/disease-detection");
   });
 });
 
-// ─── hubCards ─────────────────────────────────────────────────────────────────
+describe("hubCards — actual App.jsx", () => {
+  const match = appSource.match(/const hubCards = \[([\s\S]*?)\];/);
+  const block = match?.[1] || "";
 
-describe("hubCards — verified against actual App.jsx", () => {
-  const hubCardsMatch = appSource.match(/const hubCards = \[([\s\S]*?)\];/);
-  const hubCardsBlock = hubCardsMatch ? hubCardsMatch[1] : "";
-
-  it('hubCards block is present in App.jsx', () => {
-    expect(hubCardsMatch).not.toBeNull();
+  it("defines hubCards", () => {
+    expect(match).not.toBeNull();
   });
 
-  it('hubCards disease/farm entry href is /disease-farm-intrusion', () => {
-    expect(hubCardsBlock).toContain('"/disease-farm-intrusion"');
+  it("includes the disease and farm overview route", () => {
+    expect(block).toContain("/disease-farm-intrusion");
   });
 
-  it('hubCards disease/farm entry does NOT have href pointing to /disease-detection', () => {
-    // Find the object that contains "Disease Detection & Farm Intrusion" and verify its href.
-    // Split on '},\n  {' to isolate individual card objects.
-    const cards = hubCardsBlock.split(/,\s*\{/);
-    const diseaseCard = cards.find((c) => c.includes('Disease Detection & Farm Intrusion'));
-    expect(diseaseCard).toBeDefined();
-    expect(diseaseCard).toContain('/disease-farm-intrusion');
-    expect(diseaseCard).not.toContain('href: "/disease-detection"');
+  it("does not point the disease overview card to the operational route", () => {
+    const cards = block.split(/,\s*\{/);
+    const card = cards.find((item) =>
+      item.includes("Disease Detection & Farm Intrusion"),
+    );
+
+    expect(card).toBeDefined();
+    expect(card).toContain("/disease-farm-intrusion");
+    expect(card).not.toContain('href: "/disease-detection"');
   });
 });
 
-// ─── Routes ───────────────────────────────────────────────────────────────────
-
-describe("Routes — verified against actual App.jsx", () => {
-  it('"/disease-farm-intrusion" route exists and renders DiseaseFarmIntrusionOverviewPage', () => {
+describe("Routes — actual App.jsx", () => {
+  it("registers the overview page", () => {
     expect(appSource).toContain('path === "/disease-farm-intrusion"');
-    expect(appSource).toContain('DiseaseFarmIntrusionOverviewPage');
+    expect(appSource).toContain("DiseaseFarmIntrusionOverviewPage");
   });
 
-  it('"/disease-detection" operational route is preserved (not removed or redirected)', () => {
+  it("preserves the operational disease detection route", () => {
     expect(appSource).toContain('path === "/disease-detection"');
-    expect(appSource).toContain('ImageDetectionPage');
+    expect(appSource).toContain('kind="disease"');
   });
 
-  it('"/animal-intrusion" operational route is preserved', () => {
+  it("preserves the operational animal intrusion route", () => {
     expect(appSource).toContain('path === "/animal-intrusion"');
+    expect(appSource).toContain('kind="intrusion"');
   });
 
-  it('"/admin" route is protected by RequireCommunityAuth', () => {
-    // Both the guard component and the admin page must appear together.
-    expect(appSource).toContain('RequireCommunityAuth');
-    expect(appSource).toContain('AdminDashboardPage');
-    // The admin route must sit inside the auth guard, not outside it.
-    const adminIdx = appSource.indexOf('path === "/admin"');
-    const guardIdx = appSource.lastIndexOf('RequireCommunityAuth', adminIdx);
-    expect(guardIdx).toBeGreaterThan(-1);
-    expect(adminIdx - guardIdx).toBeLessThan(300); // guard wraps the route
+  it("protects the admin route", () => {
+    expect(appSource).toContain("RequireCommunityAuth");
+    expect(appSource).toContain("AdminDashboardPage");
+
+    const adminIndex = appSource.indexOf('path === "/admin"');
+    const guardIndex = appSource.lastIndexOf(
+      "RequireCommunityAuth",
+      adminIndex,
+    );
+
+    expect(guardIndex).toBeGreaterThan(-1);
+    expect(adminIndex - guardIndex).toBeLessThan(300);
   });
 });
 
-// ─── Overview page internals ─────────────────────────────────────────────────
-
-describe("DiseaseFarmIntrusionOverviewPage internals — verified against actual App.jsx", () => {
-  it('overview has exactly two farm-safety-card blocks', () => {
-    const cards = appSource.match(/className="farm-safety-card /g) || [];
-    expect(cards.length).toBe(2);
+describe("Disease overview internals — actual App.jsx", () => {
+  it("renders exactly two farm safety cards", () => {
+    expect(
+      (appSource.match(/className="farm-safety-card /g) || []).length,
+    ).toBe(2);
   });
 
-  it('disease feature card links to /disease-detection', () => {
+  it("links the disease card to operational disease detection", () => {
     expect(appSource).toContain('href="/disease-detection"');
   });
 
-  it('intrusion feature card links to /animal-intrusion', () => {
+  it("links the intrusion card to operational intrusion monitoring", () => {
     expect(appSource).toContain('href="/animal-intrusion"');
   });
 
-  it('Get Started CTA and scroll target are present', () => {
+  it("includes the Get Started scroll target", () => {
     expect(appSource).toContain('id="farm-safety-features"');
-    expect(appSource).toContain('scrollToTools');
+    expect(appSource).toContain("scrollToTools");
   });
 
-  it('reduced-motion support is present', () => {
-    expect(appSource).toContain('prefers-reduced-motion: reduce');
+  it("supports reduced motion", () => {
+    expect(appSource).toContain("prefers-reduced-motion: reduce");
   });
 });
 
-// ─── Voice navigation ─────────────────────────────────────────────────────────
+describe("Voice navigation — actual voiceNavigation.js", () => {
+  it("registers animal as an exact alias for the animal intrusion route", () => {
+    const intent = voiceSource.match(
+      /\{\s*route:\s*"\/animal-intrusion"[\s\S]*?\}/,
+    );
 
-describe("Voice navigation — verified against actual voiceNavigation.js", () => {
-  it('"animal" alias is on the same line/object as /animal-intrusion route', () => {
-    // Line 23 of voiceNavigation.js has both on one line.
-    const lines = voiceSource.split("\n");
-    const intrusionLine = lines.find((l) => l.includes('"/animal-intrusion"'));
-    expect(intrusionLine).toBeDefined();
-    expect(intrusionLine).toContain('"animal"');
+    expect(intent).not.toBeNull();
+    expect(intent[0]).toMatch(/exactAliases:\s*\[[^\]]*"animal"/);
   });
 
-  it('/disease-farm-intrusion is registered as a known voice route', () => {
-    expect(voiceSource).toContain('"/disease-farm-intrusion"');
+  it("registers the disease overview route", () => {
+    expect(voiceSource).toContain('route: "/disease-farm-intrusion"');
   });
 
-  it('/disease-detection is registered as a known voice route', () => {
-    expect(voiceSource).toContain('"/disease-detection"');
+  it("registers the operational disease route", () => {
+    expect(voiceSource).toContain('route: "/disease-detection"');
   });
 
-  it('/admin is registered as a known voice route', () => {
+  it("registers the admin route", () => {
     expect(voiceSource).toContain('"/admin"');
   });
 });

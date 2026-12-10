@@ -5,6 +5,7 @@ Copy `.env.example` to `.env` locally and provide only the integrations you use.
 ## Server-only variables
 
 | Variable | Purpose |
+npx vitest run
 |---|---|
 | `DATABASE_URL` | MySQL community, sessions, complaints, and Admin data |
 | `ADMIN_SETUP_SECRET` | Timing-safe secret for `POST /api/community/auth/admin-bootstrap` |

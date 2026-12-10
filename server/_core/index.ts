@@ -9,6 +9,7 @@ import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { handleChatRequest } from "../chatbot.js";
+import { handleVoiceAssistantRequest } from "../voiceAssistant.js";
 // @ts-expect-error Community backend intentionally remains a JavaScript module.
 import { registerMarketPriceRoutes } from "../marketPrices.js";
 import { registerIrrigationAiRoutes } from "../irrigationAi.js";
@@ -53,6 +54,7 @@ async function startServer() {
   registerOAuthRoutes(app);
   // Dedicated Krishak AI endpoint. The Gemini key remains server-side.
   app.post("/api/chat", handleChatRequest);
+  app.post("/api/voice-assistant", handleVoiceAssistantRequest);
   registerCommunityRoutes(app);
   registerMarketPriceRoutes(app);
   registerIrrigationAiRoutes(app);

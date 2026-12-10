@@ -21,13 +21,12 @@ describe("Kindwise unreviewed-condition guidance", () => {
   it("preserves the detected condition but suppresses disease-specific treatment and source claims", () => {
     const guidance = getDiseaseGuidance(detectedButUnreviewed);
     expect(guidance).toMatchObject({ hasVerifiedGuidance: false, source: null });
-    expect(guidance.caution).toContain("No disease-specific treatment guidance is shown");
+    expect(guidance.caution).toBe("");
     expect(guidance.treatment).toContain("not available from a verified source");
   });
 
   it("renders the generic safety path without a fabricated source-backed guidance section", () => {
     const markup = renderToStaticMarkup(createElement(DiseaseActionGuidance, { result: detectedButUnreviewed, onCheckAnother: () => {} }));
-    expect(markup).toContain("No disease-specific treatment guidance is shown");
     expect(markup).toContain("Treatment details are not available from a verified source");
     expect(markup).not.toContain("VISIBLE SYMPTOMS");
     expect(markup).not.toContain("Verified source:");

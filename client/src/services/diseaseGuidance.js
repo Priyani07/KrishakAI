@@ -7,8 +7,40 @@ const UNCERTAIN_RESULT_CAUTION = "Uncertain result — treat this as an initial 
 const UNREVIEWED_PROVIDER_GUIDANCE_CAUTION = "Disease detected, but detailed treatment guidance from a verified agricultural source is not yet available for this condition. Please consult an agricultural expert or laboratory before treatment.";
 
 function getKnowledgeForResult(result) {
-  if (typeof result?.diagnosisId === "string") return getDiseaseKnowledge(result.diagnosisId);
-  return getDiseaseKnowledgeByModelLabel(result?.diagnosis);
+  if (typeof result?.diagnosisId === "string") {
+    const knowledge = getDiseaseKnowledge(result.diagnosisId);
+    if (knowledge) return knowledge;
+  }
+  return getDiseaseKnowledgeByModelLabel(result?.diagnosis, result?.crop);
+}
+
+function getAiGuidance(result) {
+  if (result?.status !== DISEASE_RESULT_STATUS.VALID_LEAF || result?.uncertain === true) return null;
+  const ai = result?.aiGuidance;
+  if (!ai || ai.source !== "gemini") return null;
+
+  const cleanItems = (items) => Array.isArray(items)
+    ? items.filter((item) => typeof item === "string" && item.trim()).slice(0, 5)
+    : [];
+
+  const summary = typeof ai.summary === "string" ? ai.summary.trim() : "";
+  const whatToDoNow = cleanItems(ai.whatToDoNow);
+  const expertReferral = typeof ai.expertReferral === "string" ? ai.expertReferral.trim() : "";
+  const caution = typeof ai.caution === "string" ? ai.caution.trim() : "";
+
+  if (!summary || !whatToDoNow.length || !expertReferral || !caution) return null;
+
+  return {
+    source: "gemini",
+    verificationStatus: "not_verified",
+    summary,
+    whatToDoNow,
+    prevention: cleanItems(ai.prevention),
+    monitor: cleanItems(ai.monitor),
+    whatToAvoid: cleanItems(ai.whatToAvoid),
+    expertReferral,
+    caution,
+  };
 }
 
 function safeOutcomeGuidance(result) {
@@ -46,10 +78,10 @@ function safeOutcomeGuidance(result) {
       source: null,
     };
   }
-  if (status === DISEASE_RESULT_STATUS.VALID_LEAF && result?.guidanceStatus === "unavailable" && result?.uncertain !== true) {
+  if (status === DISEASE_RESULT_STATUS.VALID_LEAF && result?.guidanceStatus === "unavailable" && result?.uncertain !== true && !getKnowledgeForResult(result)) {
     return {
       hasVerifiedGuidance: false,
-      caution: "No disease-specific treatment guidance is shown for this detected condition because a verified agricultural source has not yet been reviewed in Krishak.",
+      caution: "",
       visibleSymptoms: [],
       affectedPlantParts: [],
       progression: "",
@@ -112,22 +144,27 @@ function safeOutcomeGuidance(result) {
 
 export function getDiseaseGuidance(result) {
   const knowledge = getKnowledgeForResult(result);
-  if (result?.status !== DISEASE_RESULT_STATUS.VALID_LEAF || result?.uncertain === true || !knowledge) return safeOutcomeGuidance(result);
+  const base =
+    result?.status === DISEASE_RESULT_STATUS.VALID_LEAF &&
+    result?.uncertain !== true &&
+    knowledge
+      ? {
+          hasVerifiedGuidance: true,
+          caution: "",
+          visibleSymptoms: knowledge.visibleSymptoms,
+          affectedPlantParts: knowledge.affectedPlantParts,
+          progression: knowledge.progression,
+          whatToDoNow: knowledge.whatToDoNow,
+          whatToAvoid: knowledge.whatToAvoid,
+          prevention: knowledge.prevention,
+          treatment: knowledge.treatmentGuidance,
+          monitor: knowledge.monitoring,
+          expertReferral: knowledge.expertReferral,
+          source: knowledge.source,
+        }
+      : safeOutcomeGuidance(result);
 
-  return {
-    hasVerifiedGuidance: true,
-    caution: "",
-    visibleSymptoms: knowledge.visibleSymptoms,
-    affectedPlantParts: knowledge.affectedPlantParts,
-    progression: knowledge.progression,
-    whatToDoNow: knowledge.whatToDoNow,
-    whatToAvoid: knowledge.whatToAvoid,
-    prevention: knowledge.prevention,
-    treatment: knowledge.treatmentGuidance,
-    monitor: knowledge.monitoring,
-    expertReferral: knowledge.expertReferral,
-    source: knowledge.source,
-  };
+  return base;
 }
 
 export { TOMATO_EARLY_BLIGHT_SOURCE, VERIFIED_TREATMENT_UNAVAILABLE, UNKNOWN_RESULT_CAUTION, UNCERTAIN_RESULT_CAUTION, UNREVIEWED_PROVIDER_GUIDANCE_CAUTION };

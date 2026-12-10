@@ -30,6 +30,7 @@ function commentRow(comment) {
 }
 
 beforeAll(async () => {
+  vi.stubEnv("DATABASE_URL", "mysql://test:test@127.0.0.1:3306/community_test");
   db.createPool.mockReturnValue({ execute: db.execute });
   const app = express();
   app.use(express.json());
@@ -42,6 +43,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  vi.unstubAllEnvs();
 });
 
 beforeEach(() => {

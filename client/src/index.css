@@ -939,7 +939,7 @@ textarea:focus { border-color: var(--leaf); outline: 2px solid rgba(91,142,61,.1
 .farm-safety-card h2 { margin: .2rem 0 0; font-size: clamp(1.6rem, 3vw, 2.35rem); color: inherit; }
 .farm-safety-card p { max-width: 35rem; margin: 0 0 auto; color: rgba(255, 255, 255, .9); }
 .farm-safety-card .button { margin-top: .7rem; }
-.farm-safety-overview__tools:focus { outline: 3px solid var(--ochre); outline-offset: 8px; }
+.farm-safety-overview__tools:focus {outline: none;}
 @media (max-width: 760px) {
   .farm-safety-overview__hero { grid-template-columns: 1fr; gap: 2rem; padding-top: 3rem; padding-bottom: 3.5rem; }
   .farm-safety-overview__badge { justify-self: start; width: 100%; min-height: 150px; grid-template-columns: repeat(2, auto); }
@@ -1754,4 +1754,629 @@ textarea:focus { border-color: var(--leaf); outline: 2px solid rgba(91,142,61,.1
 
 .nav-account-controls .nav-account {
   margin-left: 0.15rem;
+}
+
+
+.krishak-contact {
+  width: 100%;
+  background: #288c58;
+  padding: 8px 5% 28px;
+  color: #fff;
+}
+
+.krishak-contact > h2 {
+  text-align: center;
+  font-size: 28px;
+  margin: 0 0 24px;
+  font-weight: 700;
+}
+
+.krishak-contact-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 40px;
+  align-items: center;
+  max-width: 1250px;
+  margin: auto;
+}
+
+.krishak-map {
+  width: 100%;
+  height: 340px;
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.krishak-map iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.krishak-contact-form {
+  background: #00a878;
+  border: 2px solid #48d99a;
+  border-radius: 5px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.krishak-contact-form h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.krishak-contact-form p {
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+
+.krishak-contact-form label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.krishak-contact-form input,
+.krishak-contact-form textarea {
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  box-sizing: border-box;
+  color: #222;
+  background: #fff;
+}
+
+.krishak-contact-form textarea {
+  resize: vertical;
+}
+
+.krishak-contact-form button {
+  align-self: center;
+  min-width: 110px;
+  padding: 10px 22px;
+  margin-top: 8px;
+  border: 1px solid #fff;
+  border-radius: 25px;
+  background: #087b43;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.krishak-contact-form button:hover {
+  background: #075f36;
+}
+
+@media (max-width: 768px) {
+  .krishak-contact-layout {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .krishak-map {
+    height: 280px;
+  }
+}
+
+
+/* ==========================================
+   WEATHER CONDITION VISUALS
+========================================== */
+
+.weather-current {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.7fr) minmax(220px, 1.3fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.weather-temperature {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+}
+
+.weather-temperature > strong {
+  font-size: clamp(36px, 5vw, 52px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.weather-temperature > b {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Main weather scene */
+
+.weather-visual {
+  position: relative;
+  min-height: 190px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 15px;
+  isolation: isolate;
+  background: linear-gradient(145deg, #65b9e9, #d2efff);
+}
+
+.weather-visual--compact {
+  min-height: 112px;
+  border-radius: 11px;
+}
+
+.weather-visual--sunny,
+.weather-visual--partly-cloudy {
+  background: linear-gradient(145deg, #48a9e9, #d7efff);
+}
+
+.weather-visual--clear-night {
+  background: linear-gradient(145deg, #101d48, #536a9a);
+}
+
+.weather-visual--cloudy {
+  background: linear-gradient(145deg, #8499ad, #d5dce4);
+}
+
+.weather-visual--rain {
+  background: linear-gradient(145deg, #405d7a, #9db7cc);
+}
+
+.weather-visual--storm {
+  background: linear-gradient(145deg, #17243e, #66788e);
+}
+
+.weather-visual--snow {
+  background: linear-gradient(145deg, #9cbdd1, #edf7ff);
+}
+
+.weather-visual--haze {
+  background: linear-gradient(145deg, #a3a9a5, #e4d9bf);
+}
+
+/* Sun and moon */
+
+.weather-scene__sun,
+.weather-scene__moon {
+  position: absolute;
+  z-index: 1;
+  top: 18%;
+  right: 19%;
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: #ffe47b;
+  box-shadow: 0 0 35px 12px rgba(255, 228, 123, 0.28);
+}
+
+.weather-visual--compact .weather-scene__sun,
+.weather-visual--compact .weather-scene__moon {
+  width: 39px;
+  height: 39px;
+}
+
+.weather-scene__moon {
+  display: none;
+  background: #f4f2dc;
+  box-shadow: 0 0 30px rgba(235, 242, 255, 0.3);
+}
+
+.weather-visual--clear-night .weather-scene__sun {
+  display: none;
+}
+
+.weather-visual--clear-night .weather-scene__moon {
+  display: block;
+}
+
+/* Clouds */
+
+.weather-scene__cloud {
+  position: absolute;
+  z-index: 2;
+  width: 125px;
+  height: 43px;
+  border-radius: 40px;
+  background: #fff;
+  box-shadow: 0 8px 18px rgba(42, 65, 83, 0.1);
+}
+
+.weather-scene__cloud::before,
+.weather-scene__cloud::after {
+  position: absolute;
+  content: "";
+  border-radius: 50%;
+  background: inherit;
+}
+
+.weather-scene__cloud::before {
+  width: 57px;
+  height: 57px;
+  left: 19px;
+  top: -27px;
+}
+
+.weather-scene__cloud::after {
+  width: 72px;
+  height: 72px;
+  right: 14px;
+  top: -38px;
+}
+
+.weather-scene__cloud--back {
+  top: 45%;
+  left: 15%;
+  transform: scale(0.8);
+  opacity: 0.75;
+}
+
+.weather-scene__cloud--front {
+  top: 57%;
+  left: 40%;
+}
+
+.weather-visual--compact .weather-scene__cloud {
+  transform: scale(0.65);
+  transform-origin: center;
+}
+
+.weather-visual--cloudy .weather-scene__cloud,
+.weather-visual--rain .weather-scene__cloud,
+.weather-visual--storm .weather-scene__cloud,
+.weather-visual--haze .weather-scene__cloud {
+  background: #e6edf2;
+}
+
+.weather-visual--storm .weather-scene__cloud,
+.weather-visual--rain .weather-scene__cloud {
+  background: #586b7d;
+}
+
+/* Rain */
+
+.weather-scene__rain {
+  display: none;
+  position: absolute;
+  z-index: 3;
+  left: 47%;
+  top: 73%;
+  gap: 16px;
+}
+
+.weather-scene__rain i {
+  width: 3px;
+  height: 17px;
+  display: block;
+  border-radius: 5px;
+  background: #d8f3ff;
+  transform: rotate(18deg);
+}
+
+.weather-visual--rain .weather-scene__rain,
+.weather-visual--storm .weather-scene__rain {
+  display: flex;
+}
+
+/* Snow */
+
+.weather-scene__snow {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  color: white;
+}
+
+.weather-scene__snow i {
+  position: absolute;
+  font-style: normal;
+  font-size: 19px;
+}
+
+.weather-scene__snow i:nth-child(1) { left: 18%; top: 60%; }
+.weather-scene__snow i:nth-child(2) { left: 43%; top: 77%; }
+.weather-scene__snow i:nth-child(3) { left: 70%; top: 55%; }
+.weather-scene__snow i:nth-child(4) { left: 83%; top: 78%; }
+
+.weather-visual--snow .weather-scene__snow {
+  display: block;
+}
+
+/* Thunderstorm */
+
+.weather-scene__lightning {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  top: 65%;
+  left: 53%;
+  color: #ffe879;
+  font-size: 45px;
+  font-weight: 900;
+}
+
+.weather-visual--storm .weather-scene__lightning {
+  display: block;
+}
+
+/* Smoky haze and fog */
+
+.weather-scene__haze {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  padding-top: 55%;
+}
+
+.weather-scene__haze i {
+  display: block;
+  height: 8px;
+  margin: 10px 0;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.45);
+  filter: blur(3px);
+}
+
+.weather-scene__haze i:nth-child(2) {
+  width: 75%;
+  margin-left: 15%;
+}
+
+.weather-scene__haze i:nth-child(3) {
+  width: 55%;
+  margin-left: 30%;
+}
+
+.weather-visual--haze .weather-scene__haze {
+  display: block;
+}
+
+/* Forecast cards */
+
+.weather-forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.weather-day {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px;
+}
+
+.weather-day > strong {
+  min-height: 38px;
+  line-height: 1.4;
+}
+
+.weather-day > p {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+
+.weather-day > p > b {
+  font-size: 23px;
+}
+
+.weather-day > p > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+  .weather-current {
+    grid-template-columns: 1fr;
+  }
+
+  .weather-visual {
+    min-height: 165px;
+  }
+
+  .weather-forecast-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .weather-day {
+    grid-template-columns: 1fr 100px;
+    align-items: center;
+  }
+
+  .weather-day > span,
+  .weather-day > strong,
+  .weather-day > p {
+    grid-column: 1;
+  }
+
+  .weather-day > .weather-visual {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+}
+
+
+.weather-visual {
+  width: 100%;
+  min-width: 0;
+  height: 190px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #eaf1f4;
+}
+
+.weather-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.weather-visual--compact {
+  height: 110px;
+  border-radius: 12px;
+}
+
+.weather-visual--compact img {
+  object-fit: cover;
+}
+
+
+
+/* Weather photo as full current-conditions background */
+.weather-current {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-areas: "temperature metrics";
+  gap: 18px;
+  align-items: stretch;
+  min-height: 300px;
+  padding: 22px;
+  overflow: hidden;
+  border-radius: 16px;
+  isolation: isolate;
+}
+
+.weather-current > .weather-visual {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+}
+
+.weather-temperature {
+  grid-area: temperature;
+  position: relative;
+  z-index: 1;
+  justify-content: center;
+  min-width: 0;
+  border-radius: 12px;
+  background: rgba(12, 25, 39, 0.88);
+  backdrop-filter: blur(4px);
+}
+
+.weather-metrics {
+  grid-area: metrics;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  align-content: center;
+}
+
+.weather-metrics div {
+  border-radius: 10px;
+  background: rgba(244, 249, 239, 0.91);
+  backdrop-filter: blur(4px);
+}
+
+@media (max-width: 700px) {
+  .weather-current {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "temperature"
+      "metrics";
+    min-height: 420px;
+  }
+}
+
+
+/* Weather photos: transparent text overlay, no information boxes */
+
+.weather-current .weather-temperature {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 18px;
+}
+
+.weather-current .weather-temperature span,
+.weather-current .weather-temperature b,
+.weather-current .weather-metrics span,
+.weather-current .weather-metrics strong,
+.weather-current .weather-day-night small,
+.weather-current .weather-day-night strong {
+  color: #fff;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+}
+
+.weather-current .weather-temperature strong {
+  color: #fff;
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.9);
+}
+
+.weather-current .weather-metrics div {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 18px;
+}
+
+/* Forecast: text directly over each photo */
+.weather-day {
+  position: relative;
+  min-height: 230px;
+  overflow: hidden;
+  align-content: space-between;
+  background: transparent;
+  border-radius: 12px;
+  border: none;
+  color: #fff;
+}
+
+.weather-day > .weather-visual {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 12px;
+}
+
+.weather-day > span,
+.weather-day > strong,
+.weather-day > p {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+}
+
+.weather-day > p b,
+.weather-day > p span {
+  color: #fff;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+}
+
+@media (max-width: 700px) {
+  .weather-day {
+    grid-template-columns: 1fr;
+    min-height: 220px;
+  }
+}
+
+.button--pink {
+  background-color: #ed806f;
+  color: #ffffff;
+  border-color: #ed806f;
+}
+
+.button--pink:hover {
+  background-color: #df705f;
+  border-color: #df705f;
 }

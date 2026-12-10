@@ -34,19 +34,25 @@ function playLocalAlertTone() {
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return false;
+
     const context = new AudioContextClass();
     const oscillator = context.createOscillator();
     const gain = context.createGain();
+
     oscillator.type = "square";
-    oscillator.frequency.value = 660;
+    oscillator.frequency.value = 880;
+
     gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.07, context.currentTime + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.18);
+    gain.gain.exponentialRampToValueAtTime(1.0, context.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.28);
+
     oscillator.connect(gain);
     gain.connect(context.destination);
+
     oscillator.start();
-    oscillator.stop(context.currentTime + 0.2);
+    oscillator.stop(context.currentTime + 0.3);
     oscillator.onended = () => context.close().catch(() => {});
+
     return true;
   } catch {
     return false;

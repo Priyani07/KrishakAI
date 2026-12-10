@@ -3,7 +3,10 @@ import { invokeLLM } from "./_core/llm";
 export const GEMINI_DISEASE_PROVIDER = "gemini-vision-llm";
 export const ACTIVE_DISEASE_PROVIDER = "kindwise-crop-health";
 const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
-const REQUEST_TIMEOUT_MS = 20_000;
+const REQUEST_TIMEOUT_MS = Math.max(
+  5000,
+  Math.min(60000, Number(process.env.GEMINI_DISEASE_TIMEOUT_MS) || 30000)
+);
 
 export class DiseaseVisionProviderError extends Error {
   constructor(code, message) { super(message); this.name = "DiseaseVisionProviderError"; this.code = code; }

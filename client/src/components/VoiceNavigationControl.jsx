@@ -7,14 +7,15 @@ import {
   getVoiceLanguageButtonState,
   getRecognitionErrorMessage,
   isMicrophonePermissionError,
-  resolveFinalVoiceNavigation,
   stopVoiceRecognitionSession,
   switchVoiceRecognitionLanguage,
   VOICE_BUTTON_LABELS,
   VOICE_STATUS_LABELS,
   MICROPHONE_PERMISSION_NOTICE_DURATION_MS,
 } from "../voiceNavigation.js";
+import { askVoiceAssistant } from "../services/voiceAssistantService.js";
 import { useLanguage } from "../contexts/LanguageContext.jsx";
+
 const LANGUAGE_OPTIONS = [
   { code: "en", label: "EN", title: "Recognize English (India)", ariaLabel: "Change voice language to English" },
   { code: "hi", label: "हिं", title: "Recognize Hindi (India)", ariaLabel: "Change voice language to Hindi" },
@@ -101,36 +102,76 @@ export function VoiceNavigationControl({ navigate }) {
     setMessage("");
 
     recognition.onstart = () => setStatus("listening");
-    recognition.onresult = (event) => {
-      let interimTranscript = "";
-      let finalTranscript = "";
+    recognition.onresult = async (event) => {
+  let interimTranscript = "";
+  let finalTranscript = "";
 
-      for (let index = event.resultIndex; index < event.results.length; index += 1) {
-        const phrase = event.results[index]?.[0]?.transcript || "";
-        if (event.results[index]?.isFinal) finalTranscript += phrase;
-        else interimTranscript += phrase;
-      }
+  for (let index = event.resultIndex; index < event.results.length; index += 1) {
+    const phrase = event.results[index]?.[0]?.transcript || "";
 
-      const heard = (finalTranscript || interimTranscript).trim();
-      if (heard) setTranscript(heard);
-      if (!finalTranscript.trim()) return;
+    if (event.results[index]?.isFinal) {
+      finalTranscript += phrase;
+    } else {
+      interimTranscript += phrase;
+    }
+  }
 
-      setStatus("processing");
-      const target = resolveFinalVoiceNavigation(finalTranscript, true);
-      if (!target) {
-        try { recognition.stop(); } catch { /* Recognition may already have ended. */ }
-        recognitionRef.current = null;
-        returnToIdle("I didn't catch the destination. Try Weather, Community, Disease, Planner, Farmers Guide, or Soil.");
-        return;
-      }
+  const heard = (finalTranscript || interimTranscript).trim();
 
-      setMessage(`Opening ${target.label}.`);
-      try { recognition.stop(); } catch { /* Recognition may already have ended. */ }
-      recognitionRef.current = null;
+  if (heard) {
+    setTranscript(heard);
+  }
+
+  if (!finalTranscript.trim()) return;
+
+  setStatus("processing");
+
+  try {
+    recognition.stop();
+  } catch {
+    /* Recognition may already have ended. */
+  }
+
+  recognitionRef.current = null;
+
+  try {
+   const result = await askVoiceAssistant({
+  transcript: finalTranscript.trim(),
+  language,
+});
+
+    setMessage(result.reply);
+
+    if (
+      result.action === "navigate" ||
+      result.action === "navigate_and_answer"
+    ) {
       navigationTimerRef.current = window.setTimeout(() => {
-        navigate(target.path);
-      }, 160);
-    };
+        navigationTimerRef.current = null;
+        navigate(result.path);
+      }, 250);
+    } else {
+      setStatus("idle");
+    }
+
+    if ("speechSynthesis" in window && result.reply) {
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(result.reply);
+      utterance.lang = result.language === "hi" ? "hi-IN" : "en-IN";
+      utterance.rate = 1;
+      utterance.pitch = 1;
+
+      window.speechSynthesis.speak(utterance);
+    }
+  } catch (error) {
+    console.error("[Voice Assistant]", error);
+    returnToIdle(
+      error?.message || "Voice AI could not process your request.",
+      2800,
+    );
+  }
+};
     recognition.onerror = (event) => {
       recognitionRef.current = null;
       const nextMessage = getRecognitionErrorMessage(event.error);
