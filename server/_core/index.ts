@@ -10,19 +10,13 @@ import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { handleChatRequest } from "../chatbot.js";
 import { handleVoiceAssistantRequest } from "../voiceAssistant.js";
-// @ts-expect-error Community backend intentionally remains a JavaScript module.
 import { registerMarketPriceRoutes } from "../marketPrices.js";
 import { registerIrrigationAiRoutes } from "../irrigationAi.js";
 import { registerCommunityRoutes } from "../community.js";
-// @ts-expect-error Community Socket.IO boundary intentionally remains a JavaScript module.
 import { createCommunityChatServer } from "../communityChat.js";
-// @ts-expect-error Weather provider boundary intentionally remains a JavaScript module.
 import { registerWeatherRoutes } from "../weather.js";
-// @ts-expect-error Disease Detection route intentionally remains a JavaScript module.
 import { registerDiseaseRoutes } from "../disease.js";
-// @ts-expect-error Soil Testing route intentionally remains a JavaScript module.
 import { registerSoilTestRoutes } from "../soilTest.js";
-// @ts-expect-error Soil Analysis route intentionally remains a JavaScript module.
 import { registerSoilAnalysisRoutes } from "../soilAnalysis.js";
 
 function isPortAvailable(port: number): Promise<boolean> {
