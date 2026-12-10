@@ -1,50 +1,51 @@
 
-/* Krishak Market Prices — data.gov.in Agmarknet API boundary.
-   Real data requires DATA_GOV_API_KEY (server-side only, never exposed to client).
-   Without the key, returns 503 with an honest unconfigured state. */
+/* Krishak Market Prices
+   Uses Agmarknet mandi data through the India Mandi Prices API.
+   Prices are reported in rupees per quintal.
+*/
 
-const AGMARKNET_RESOURCE_ID = "9ef84268-d588-465a-a308-a864a43d0070";
-const AGMARKNET_BASE = "https://api.data.gov.in/resource";
+const MANDI_API_URL = "https://api.dharun.dev/v1/mandi";
 const REQUEST_TIMEOUT_MS = 12000;
+const MAX_LIMIT = 1000;
 
 function normaliseRecord(raw) {
-  return {
-    commodity: raw.commodity || raw.Commodity || raw.commodityName || "",
-    variety: raw.variety || raw.Variety || "",
-    state: raw.state || raw.State || raw.stateName || "",
-    district: raw.district || raw.District || raw.districtName || "",
-    market: raw.market || raw.Market || raw.marketName || raw.apmc || "",
-    minPrice: Number(raw.min_price ?? raw.minPrice ?? raw.MinPrice ?? NaN),
-    maxPrice: Number(raw.max_price ?? raw.maxPrice ?? raw.MaxPrice ?? NaN),
-    modalPrice: Number(raw.modal_price ?? raw.modalPrice ?? raw.ModalPrice ?? NaN),
-    arrivalDate: raw.arrival_date || raw.arrivalDate || raw.ArrivalDate || "",
+  const numericValue = (value) => {
+    if (value === null || value === undefined || value === "") return null;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
   };
+
+  return {
+    commodity: raw.commodity || "",
+    variety: raw.variety || "",
+    grade: raw.grade || "",
+    state: raw.state || "",
+    district: raw.district || "",
+    market: raw.market || "",
+    minPrice: numericValue(raw.min_price),
+    maxPrice: numericValue(raw.max_price),
+    modalPrice: numericValue(raw.modal_price),
+    arrivalDate: raw.date || "",
+  };
+}
+
+function getLimit(value) {
+  const parsed = Number.parseInt(String(value || "20"), 10);
+  if (!Number.isFinite(parsed)) return 20;
+  return Math.min(Math.max(parsed, 1), MAX_LIMIT);
 }
 
 export function registerMarketPriceRoutes(app) {
   app.get("/api/market-prices", async (req, res) => {
-    const key = process.env.DATA_GOV_API_KEY;
-
-    if (!key) {
-      return res.status(503).json({
-        code: "NOT_CONFIGURED",
-        message:
-          "Market price data is not configured on this server. Add DATA_GOV_API_KEY to enable live Agmarknet data.",
-      });
-    }
-
-    const { commodity, state, district, limit = "20" } = req.query;
+    const { commodity, state, district } = req.query;
 
     const params = new URLSearchParams({
-      "api-key": key,
-      format: "json",
-      limit: String(Math.min(Number(limit) || 20, 100)),
-      offset: "0",
+      limit: String(getLimit(req.query.limit)),
     });
 
-    if (commodity) params.set("filters[commodity]", commodity);
-    if (state) params.set("filters[state]", state);
-    if (district) params.set("filters[district]", district);
+    if (commodity) params.set("commodity", String(commodity).trim());
+    if (state) params.set("state", String(state).trim());
+    if (district) params.set("district", String(district).trim());
 
     const controller = new AbortController();
     const timeout = setTimeout(
@@ -54,55 +55,66 @@ export function registerMarketPriceRoutes(app) {
 
     try {
       const response = await fetch(
-        `${AGMARKNET_BASE}/${AGMARKNET_RESOURCE_ID}?${params.toString()}`,
+        `${MANDI_API_URL}?${params.toString()}`,
         {
-          signal: controller.signal,
+          method: "GET",
           headers: { Accept: "application/json" },
+          signal: controller.signal,
         }
       );
 
-      clearTimeout(timeout);
-
       if (!response.ok) {
+        console.error("[MarketPrices] Mandi API returned HTTP", response.status);
+
         return res.status(502).json({
           code: "UPSTREAM_ERROR",
-          message: `Agmarknet API returned status ${response.status}.`,
+          message: "The mandi price provider returned an error. Please try again later.",
         });
       }
 
       const data = await response.json();
-      const records = Array.isArray(data?.records)
-        ? data.records.map(normaliseRecord)
-        : [];
 
-      return res.json({
-        records,
-        total: data?.total ?? records.length,
-        fetched_at: new Date().toISOString(),
-      });
-    } catch (error) {
-      clearTimeout(timeout);
-
-      if (error?.name === "AbortError") {
-        return res.status(504).json({
-          code: "TIMEOUT",
-          message: "Market price service timed out.",
+      if (!Array.isArray(data?.data)) {
+        return res.status(502).json({
+          code: "INVALID_RESPONSE",
+          message: "The mandi price provider returned an invalid response.",
         });
       }
 
-      // Diagnostic details; never log the request URL or API key.
-      console.error("[MarketPrices] Upstream error:", {
+      const records = data.data.map(normaliseRecord);
+
+      return res.json({
+        records,
+        total: Number.isFinite(Number(data?.meta?.total))
+          ? Number(data.meta.total)
+          : records.length,
+        fetched_at: data?.meta?.retrieved || new Date().toISOString(),
+        unit: "INR per quintal",
+        source:
+          data?.meta?.source?.attribution ||
+          "Agmarknet mandi prices via India Mandi Prices API",
+        note: data?.meta?.note || "",
+      });
+    } catch (error) {
+      if (error?.name === "AbortError") {
+        return res.status(504).json({
+          code: "TIMEOUT",
+          message: "Market price service timed out. Please try again.",
+        });
+      }
+
+      console.error("[MarketPrices] Mandi API network error:", {
         name: error?.name,
-        message: error?.message,
-        causeName: error?.cause?.name,
         causeCode: error?.cause?.code,
         causeMessage: error?.cause?.message,
       });
 
       return res.status(502).json({
         code: "NETWORK_ERROR",
-        message: "Could not reach the market price service.",
+        message: "Could not reach the mandi price service. Please try again later.",
       });
+    } finally {
+      clearTimeout(timeout);
     }
   });
 }

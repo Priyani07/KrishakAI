@@ -1,5 +1,5 @@
 /* Krishak Market Price Service — thin client boundary.
-   Calls /api/market-prices which requires DATA_GOV_API_KEY on the server.
+   Calls the server-side mandi market data provider.
    Returns structured records or throws an error with code. */
 
 const BASE = "/api/market-prices";
